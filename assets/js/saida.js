@@ -3,7 +3,7 @@
 import { dataBR, rotuloTipo, mostrar, plural } from './dom.js';
 import { regrasEmTexto } from './resultado-ui.js';
 
-const ROSA = '#ff4d97', OURO = '#ffd166', FUNDO = '#0b0613', TEXTO = '#fbf8ff', CINZA = '#a99dbd';
+const OURO = '#fbbf24', OURO_TXT = '#b06a00', FUNDO = '#fff9fc', TEXTO = '#2b1840', CINZA = '#75648c';
 
 function carregar(src) {
   return new Promise((ok, erro) => {
@@ -48,14 +48,16 @@ export async function imagemStories(reg) {
   c.width = L; c.height = A;
   const x = c.getContext('2d');
   x.fillStyle = FUNDO; x.fillRect(0, 0, L, A);
-  const g = x.createRadialGradient(L * 0.85, 0, 0, L * 0.85, 0, 1150);
-  g.addColorStop(0, 'rgba(155,77,255,.50)'); g.addColorStop(1, 'rgba(155,77,255,0)');
-  x.fillStyle = g; x.fillRect(0, 0, L, A);
-  const g2 = x.createRadialGradient(0, A, 0, 0, A, 1000);
-  g2.addColorStop(0, 'rgba(255,61,139,.30)'); g2.addColorStop(1, 'rgba(255,61,139,0)');
-  x.fillStyle = g2; x.fillRect(0, 0, L, A);
+  const mancha = (cx, cy, r, cor) => {
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, cor); g.addColorStop(1, cor.replace(/[\d.]+\)$/, '0)'));
+    x.fillStyle = g; x.fillRect(0, 0, L, A);
+  };
+  mancha(L, 0, 1000, 'rgba(167,139,250,.55)');
+  mancha(0, 120, 900, 'rgba(249,168,212,.60)');
+  mancha(L / 2, A, 950, 'rgba(253,224,138,.60)');
   const marca = x.createLinearGradient(M, 314, M + 64, 250);
-  marca.addColorStop(0, '#ffb84d'); marca.addColorStop(0.45, '#ff3d8b'); marca.addColorStop(1, '#9b4dff');
+  marca.addColorStop(0, '#ffa63d'); marca.addColorStop(0.45, '#f8408f'); marca.addColorStop(1, '#8b5cf6');
 
   // marca
   x.fillStyle = marca; arredondado(x, M, 250, 64, 64, 19); x.fill();
@@ -78,27 +80,34 @@ export async function imagemStories(reg) {
   x.font = '700 30px Inter';
   const lr = x.measureText(rot).width + 56;
   x.fillStyle = OURO; arredondado(x, M, y, lr, 60, 30); x.fill();
-  x.fillStyle = '#2b1a00'; x.textBaseline = 'middle'; x.fillText(rot, M + 28, y + 31);
+  x.fillStyle = '#4a2c00'; x.textBaseline = 'middle'; x.fillText(rot, M + 28, y + 31);
   x.textBaseline = 'alphabetic';
   y += 110;
 
   // nomes
   const nomes = reg.ganhadores.slice(0, 8).map((n) => mostrar(reg, n));
   if (nomes.length === 1) {
-    const t = caber(x, nomes[0], L - 2 * M, 124, 54, '800 %px Bricolage');
-    x.fillStyle = TEXTO; x.fillText(nomes[0], M, y + t * 0.8);
+    const t = caber(x, nomes[0], L - 2 * M - 100, 116, 50, '800 %px Bricolage');
+    const com0 = reg.comentarios?.[reg.ganhadores[0]];
+    x.shadowColor = 'rgba(139,92,246,.20)'; x.shadowBlur = 50; x.shadowOffsetY = 18;
+    x.fillStyle = '#ffffff'; arredondado(x, M, y - 30, L - 2 * M, t + 110 + (com0 ? 190 : 0), 40); x.fill();
+    x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
+    y += 30; x.font = `800 ${t}px Bricolage`;
+    x.fillStyle = TEXTO; x.fillText(nomes[0], M + 50, y + t * 0.8);
     y += t + 50;
     const com = reg.comentarios?.[reg.ganhadores[0]];
     if (com) {
       x.fillStyle = CINZA; x.font = '500 38px Inter';
-      for (const l of quebrar(x, `“${com}”`, L - 2 * M).slice(0, 3)) { x.fillText(l, M, y + 30); y += 54; }
+      for (const l of quebrar(x, `“${com}”`, L - 2 * M - 100).slice(0, 3)) { x.fillText(l, M + 50, y + 30); y += 54; }
     }
   } else {
     const alt = nomes.length > 5 ? 96 : 122;
     nomes.forEach((n, i) => {
-      x.fillStyle = 'rgba(255,255,255,.07)'; arredondado(x, M, y, L - 2 * M, alt - 18, 24); x.fill();
+      x.shadowColor = 'rgba(139,92,246,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
+      x.fillStyle = '#ffffff'; arredondado(x, M, y, L - 2 * M, alt - 18, 28); x.fill();
+      x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
       x.fillStyle = OURO; x.beginPath(); x.arc(M + 56, y + (alt - 18) / 2, 28, 0, 7); x.fill();
-      x.fillStyle = '#2b1a00'; x.font = '800 30px Bricolage'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#4a2c00'; x.font = '800 30px Bricolage'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(i + 1, M + 56, y + (alt - 18) / 2 + 2);
       x.textAlign = 'left'; x.fillStyle = TEXTO;
       caber(x, n, L - 2 * M - 140, nomes.length > 5 ? 44 : 54, 26, '700 %px Bricolage');
@@ -110,9 +119,9 @@ export async function imagemStories(reg) {
   }
 
   // rodapé
-  x.fillStyle = 'rgba(255,209,102,.14)'; arredondado(x, M, A - 420, 418, 62, 31); x.fill();
-  x.strokeStyle = OURO; x.lineWidth = 6; x.beginPath(); x.moveTo(M + 26, A - 388); x.lineTo(M + 36, A - 378); x.lineTo(M + 54, A - 399); x.stroke();
-  x.fillStyle = OURO; x.font = '600 30px Inter'; x.textBaseline = 'middle'; x.fillText('Sorteio auditável', M + 74, A - 388);
+  x.fillStyle = '#fff4d6'; arredondado(x, M, A - 420, 418, 62, 31); x.fill();
+  x.strokeStyle = OURO_TXT; x.lineWidth = 6; x.beginPath(); x.moveTo(M + 26, A - 388); x.lineTo(M + 36, A - 378); x.lineTo(M + 54, A - 399); x.stroke();
+  x.fillStyle = OURO_TXT; x.font = '600 30px Inter'; x.textBaseline = 'middle'; x.fillText('Sorteio auditável', M + 74, A - 388);
   x.textBaseline = 'alphabetic';
   x.fillStyle = CINZA; x.font = '500 26px Inter';
   x.fillText(`Código de conferência: ${(reg.hash || reg.semente).slice(0, 16)}`, M, A - 310);
@@ -128,16 +137,16 @@ export async function certificadoPDF(reg, link) {
   const { jsPDF } = window.jspdf;
   const d = new jsPDF({ unit: 'mm', format: 'a4' });
   const L = 210, M = 20;
-  const cinza = [112, 102, 128], preto = [24, 14, 38];
+  const cinza = [117, 100, 140], preto = [43, 24, 64];
 
-  d.setFillColor(11, 6, 19); d.rect(0, 0, L, 46, 'F');
-  d.setFillColor(255, 61, 139); d.rect(0, 46, L / 2, 1.2, 'F'); d.setFillColor(155, 77, 255); d.rect(L / 2, 46, L / 2, 1.2, 'F');
-  d.setFillColor(255, 61, 139); d.roundedRect(M, 15, 13, 13, 3.6, 3.6, 'F');
+  d.setFillColor(252, 240, 248); d.rect(0, 0, L, 46, 'F');
+  d.setFillColor(255, 166, 61); d.rect(0, 46, L / 3, 1.4, 'F'); d.setFillColor(248, 64, 143); d.rect(L / 3, 46, L / 3, 1.4, 'F'); d.setFillColor(139, 92, 246); d.rect(2 * L / 3, 46, L / 3 + 1, 1.4, 'F');
+  d.setFillColor(248, 64, 143); d.roundedRect(M, 15, 13, 13, 3.6, 3.6, 'F');
   d.setDrawColor(255, 255, 255); d.setLineWidth(1.5); d.setLineCap('round'); d.setLineJoin('round');
   d.lines([[2.1, 2.2], [3.9, -4.4]], M + 3.6, 21.8, [1, 1], 'S', false);
-  d.setTextColor(251, 248, 255); d.setFont('helvetica', 'bold'); d.setFontSize(17);
+  d.setTextColor(43, 24, 64); d.setFont('helvetica', 'bold'); d.setFontSize(17);
   d.text('Sorteio Certo', M + 18, 23.8);
-  d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(169, 157, 189);
+  d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(117, 100, 140);
   d.text('sorteiocerto.com', L - M, 23.4, { align: 'right' });
   d.setFontSize(10); d.text('CERTIFICADO DE SORTEIO', M, 38, { charSpace: 0.6 });
 
@@ -167,7 +176,7 @@ export async function certificadoPDF(reg, link) {
     itens.forEach((g, i) => {
       if (y > 232) return;
       const alt = destaque ? 12 : 8.5;
-      if (destaque) { d.setFillColor(253, 240, 247); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
+      if (destaque) { d.setFillColor(255, 244, 214); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
       d.setFont('helvetica', 'bold'); d.setFontSize(destaque ? 14 : 11.5); d.setTextColor(...preto);
       d.text(`${i + 1}.  ${limpo(mostrar(reg, g))}`, M + 4, y);
       y += alt + 1.6;
