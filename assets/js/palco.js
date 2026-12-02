@@ -5,21 +5,23 @@ import { h, plural, rotuloTipo, mostrar } from './dom.js';
 const MARCA = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><defs><linearGradient id="sc-p" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb84d"/><stop offset=".45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#sc-p)"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const FATIAS = 12;
-const POSE = 'rotateX(36deg)'; // inclinação fixa da roleta durante o giro
+const POSE = 'rotateY(-26deg) rotateX(6deg)'; // roleta em pé, vista de lado durante o giro
 const CORES = ['#f8408f', '#f3e8ff', '#8b5cf6', '#ffe4f0', '#fbbf24', '#ede4ff'];
 const CLARAS = new Set(['#f3e8ff', '#ffe4f0', '#fbbf24', '#ede4ff']);
 const TROFEU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
-// Monta a roleta 3D: camadas empilhadas dão a espessura, o disco gira por cima.
+// Monta a roleta 3D em pé: pedestal atrás, camadas empilhadas dão a espessura, luzes fixas no aro e o disco girando.
 export function montarRoda(face) {
-  const lados = Array.from({ length: 8 }, (_, i) => h('i', { class: 'lado', style: `transform:translateZ(${-(i + 1) * 3}px)` }));
+  const lados = Array.from({ length: 10 }, (_, i) => h('i', { class: 'lado', style: `transform:translateZ(${-(i + 1) * 3}px)` }));
   const disco = h('div', { class: 'disco' }, face);
   const cubo = h('div', { class: 'cubo' },
     Array.from({ length: 4 }, (_, i) => h('i', { style: `transform:translateZ(${(i + 1) * 3}px)` })),
     h('span', { class: 'tampa', style: 'transform:translateZ(15px)', html: MARCA.replace(/sc-p/g, 'sc-c') }));
   const pino = h('span', { class: 'pino' });
   const foco = h('span', { class: 'foco' });
-  const mesa = h('div', { class: 'mesa' }, lados, disco, foco, h('span', { class: 'lustro' }), cubo, pino);
+  const pe = [h('span', { class: 'haste' }), h('span', { class: 'base' }), h('span', { class: 'base b2' })];
+  const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1615%) translateZ(2px)` }));
+  const mesa = h('div', { class: 'mesa' }, pe, lados, disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
   return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco, pino, foco };
 }
 
@@ -166,7 +168,7 @@ export function tocarPalco(reg, amostra) {
           foco.style.background = `conic-gradient(from ${folga - fatia / 2}deg,rgba(255,255,255,0) 0 ${fatia}deg,rgba(255,255,255,.62) 0)`;
           if (disco.animate) {
             // 1) a roleta entra e fica parada num ângulo fixo: nada de câmera balançando durante o giro
-            mesa.animate([{ transform: 'rotateX(64deg) scale(.55)' }, { transform: `${POSE} scale(1.04)`, offset: 0.7 }, { transform: `${POSE} scale(1)` }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+            mesa.animate([{ transform: 'rotateY(-78deg) rotateX(6deg) scale(.7)' }, { transform: `${POSE} scale(1.04)`, offset: 0.7 }, { transform: `${POSE} scale(1)` }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
             await pausa(520);
             // 2) puxa para trás, como a mão pegando impulso
             disco.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${RECUO}deg)` }], { duration: 430, easing: 'cubic-bezier(.3,0,.3,1)', fill: 'forwards' });
@@ -190,10 +192,10 @@ export function tocarPalco(reg, amostra) {
             await Promise.race([anim.finished.catch(() => {}), pausa(dur + 150)]);
             vivo = false;
             if (pulou) break;
-            // 4) parou: a fatia sorteada acende e a roleta vem para a frente
+            // 4) parou: a fatia sorteada acende e a roleta vira de frente para quem assiste
             await pausa(260);
             foco.classList.add('on');
-            mesa.animate([{ transform: `${POSE} scale(1)` }, { transform: 'rotateX(14deg) scale(1.07)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+            mesa.animate([{ transform: `${POSE} scale(1)` }, { transform: 'rotateY(0deg) rotateX(0deg) scale(1.05)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
           } else {
             disco.style.transition = `transform ${dur}ms ${curva}`;
             disco.getBoundingClientRect(); disco.style.transform = `rotate(${fim}deg)`;

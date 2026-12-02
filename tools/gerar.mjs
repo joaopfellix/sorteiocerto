@@ -86,11 +86,12 @@ const auditavel = `<section class="sec wrap"><h2>Um sorteio que qualquer pessoa 
 <div><dt>Resultado reproduzível</dt><dd>Lista e semente levam sempre aos mesmos ganhadores. Não existe “sortear de novo escondido”.</dd></div>
 </dl></aside></div></section>`;
 
-const lados = Array.from({ length: 8 }, (_, i) => `<i class="lado" style="transform:translateZ(${-(i + 1) * 3}px)"></i>`).join('');
+const luzes = Array.from({ length: 16 }, (_, i) => `<b class="luz" style="transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1615%) translateZ(2px)"></b>`).join('');
+const lados = Array.from({ length: 10 }, (_, i) => `<i class="lado" style="transform:translateZ(${-(i + 1) * 3}px)"></i>`).join('');
 const cubo = `<div class="cubo">${[1, 2, 3, 4].map((i) => `<i style="transform:translateZ(${i * 3}px)"></i>`).join('')}<span class="tampa" style="transform:translateZ(15px)">${LOGO.replace(/sc-g/g, 'sc-h')}</span></div>`;
 const pts = [['8%', '6%', '#f8408f', 12, 0], ['90%', '14%', '#8b5cf6', 10, 1.5], ['2%', '58%', '#fbbf24', 14, 3], ['96%', '52%', '#f9a8d4', 9, 2], ['20%', '92%', '#c4b5fd', 11, 4]]
   .map(([l, t, c, w, d]) => `<i class="pt" style="left:${l};top:${t};width:${w}px;height:${w}px;background:${c};animation-delay:-${d}s;transform:rotate(${d * 23}deg)"></i>`).join('');
-const arte = (nome, rotulo) => `<div class="arte" aria-hidden="true">${pts}<div class="r3d"><span class="chao"></span><div class="mesa">${lados}<div class="disco css"></div><span class="lustro"></span>${cubo}<span class="pino"></span></div></div><div class="ficha"><i>${CHECK}</i><span><b>${nome}</b><small>${rotulo}</small></span></div></div>`;
+const arte = (nome, rotulo) => `<div class="arte" aria-hidden="true">${pts}<div class="r3d"><span class="chao"></span><div class="mesa"><span class="haste"></span><span class="base"></span><span class="base b2"></span>${lados}<div class="disco css"></div>${luzes}<span class="lustro"></span>${cubo}<span class="pino"></span></div></div><div class="ficha"><i>${CHECK}</i><span><b>${nome}</b><small>${rotulo}</small></span></div></div>`;
 const cta = (texto) => `<div class="cta"><a class="btn pri gde" style="margin-left:0" href="#ferramenta">${texto}</a></div>`;
 
 const paginas = [];
