@@ -6,8 +6,7 @@ const MARCA = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const FATIAS = 12;
 const POSE = 'rotateY(-26deg) rotateX(6deg)'; // roleta em pé, vista de lado durante o giro
-const CORES = ['#f8408f', '#f3e8ff', '#8b5cf6', '#ffe4f0', '#fbbf24', '#ede4ff'];
-const CLARAS = new Set(['#f3e8ff', '#ffe4f0', '#fbbf24', '#ede4ff']);
+const CORES = ['#fffdf8', '#ecd9a8', '#faf1dc', '#d9b04a', '#fffdf8', '#f1e3c2']; // Pearl Luxury: pérola, champanhe e dourado
 const TROFEU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 // Monta a roleta 3D em pé: pedestal atrás, camadas empilhadas dão a espessura, luzes fixas no aro e o disco girando.
@@ -20,8 +19,8 @@ export function montarRoda(face) {
   const pino = h('span', { class: 'pino' });
   const foco = h('span', { class: 'foco' });
   const pe = [h('span', { class: 'haste' }), h('span', { class: 'base' }), h('span', { class: 'base b2' })];
-  const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1615%) translateZ(2px)` }));
-  const mesa = h('div', { class: 'mesa' }, pe, lados, disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
+  const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1490%) translateZ(2px)` }));
+  const mesa = h('div', { class: 'mesa' }, pe, lados, h('i', { class: 'aro' }), disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
   return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco, pino, foco };
 }
 
@@ -69,10 +68,10 @@ function desenharRoda(nomes) {
     const cor = CORES[i % CORES.length];
     x.beginPath(); x.moveTo(R, R); x.arc(R, R, R, i * passo, (i + 1) * passo); x.closePath();
     x.fillStyle = cor; x.fill();
-    x.strokeStyle = '#ffffff'; x.lineWidth = 6 * k; x.stroke();
+    x.strokeStyle = '#c9a03a'; x.lineWidth = 3 * k; x.stroke();
     x.save();
     x.translate(R, R); x.rotate((i + 0.5) * passo);
-    x.fillStyle = CLARAS.has(cor) ? '#3a1d5c' : '#ffffff';
+    x.fillStyle = cor === '#d9b04a' ? '#3a2a05' : '#5a430f';
     x.textAlign = 'right'; x.textBaseline = 'middle';
     let tam = 44 * k, txt = String(nome);
     const cabe = R * 0.6;
@@ -85,7 +84,7 @@ function desenharRoda(nomes) {
   nomes.forEach((_, i) => {
     const a = i * passo, px = R + Math.cos(a) * R * 0.955, py = R + Math.sin(a) * R * 0.955;
     x.beginPath(); x.arc(px, py + 2 * k, 11 * k, 0, 6.3); x.fillStyle = 'rgba(60,20,90,.28)'; x.fill();
-    x.beginPath(); x.arc(px, py, 11 * k, 0, 6.3); x.fillStyle = '#f5b301'; x.fill();
+    x.beginPath(); x.arc(px, py, 11 * k, 0, 6.3); x.fillStyle = '#c9982f'; x.fill();
     x.beginPath(); x.arc(px - 3 * k, py - 3 * k, 4.5 * k, 0, 6.3); x.fillStyle = '#fff6cf'; x.fill();
   });
   return c;
@@ -165,7 +164,7 @@ export function tocarPalco(reg, amostra) {
           const dur = i === 0 ? 7200 : 4800;
           const curva = 'cubic-bezier(.11,.62,.09,1)';
           const RECUO = -16;
-          foco.style.background = `conic-gradient(from ${folga - fatia / 2}deg,rgba(255,255,255,0) 0 ${fatia}deg,rgba(255,255,255,.62) 0)`;
+          foco.style.background = `conic-gradient(from ${folga - fatia / 2}deg,rgba(255,196,48,.34) 0 ${fatia}deg,rgba(255,255,255,.66) 0)`;
           if (disco.animate) {
             // 1) a roleta entra e fica parada num ângulo fixo: nada de câmera balançando durante o giro
             mesa.animate([{ transform: 'rotateY(-78deg) rotateX(6deg) scale(.7)' }, { transform: `${POSE} scale(1.04)`, offset: 0.7 }, { transform: `${POSE} scale(1)` }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
