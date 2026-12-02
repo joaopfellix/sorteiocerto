@@ -86,7 +86,7 @@ const auditavel = `<section class="sec wrap"><h2>Um sorteio que qualquer pessoa 
 <div><dt>Resultado reproduzível</dt><dd>Lista e semente levam sempre aos mesmos ganhadores. Não existe “sortear de novo escondido”.</dd></div>
 </dl></aside></div></section>`;
 
-const luzes = Array.from({ length: 16 }, (_, i) => `<b class="luz" style="transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1425%) translateZ(2px)"></b>`).join('');
+const luzes = Array.from({ length: 16 }, (_, i) => `<b class="luz" style="transform:rotate(${i * 22.5 + 11.25}deg) translateY(-2215%) translateZ(2px)"></b>`).join('');
 const lados = Array.from({ length: 10 }, (_, i) => `<i class="lado" style="transform:translateZ(${-(i + 1) * 3}px)"></i>`).join('');
 const cubo = `<div class="cubo">${[1, 2, 3, 4].map((i) => `<i style="transform:translateZ(${i * 3}px)"></i>`).join('')}<span class="tampa" style="transform:translateZ(15px)">${LOGO.replace(/sc-g/g, 'sc-h')}</span></div>`;
 const pts = [['8%', '6%', '#f8408f', 12, 0], ['90%', '14%', '#8b5cf6', 10, 1.5], ['2%', '58%', '#fbbf24', 14, 3], ['96%', '52%', '#f9a8d4', 9, 2], ['20%', '92%', '#c4b5fd', 11, 4]]
