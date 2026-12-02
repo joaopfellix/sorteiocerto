@@ -9,7 +9,7 @@ const POSE = 'rotateY(-26deg) rotateX(6deg)'; // roleta em pé, vista de lado du
 const CORES = ['#fffdf8', '#ecd9a8', '#faf1dc', '#d9b04a', '#fffdf8', '#f1e3c2']; // Pearl Luxury: pérola, champanhe e dourado
 const TROFEU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
-// Monta a roleta 3D em pé: pedestal atrás, camadas empilhadas dão a espessura, luzes fixas no aro e o disco girando.
+// Monta a roleta 3D em pé: camadas empilhadas dão a espessura, luzes fixas no aro e o disco girando.
 export function montarRoda(face) {
   const lados = Array.from({ length: 10 }, (_, i) => h('i', { class: 'lado', style: `transform:translateZ(${-(i + 1) * 3}px)` }));
   const disco = h('div', { class: 'disco' }, face);
@@ -18,9 +18,8 @@ export function montarRoda(face) {
     h('span', { class: 'tampa', style: 'transform:translateZ(15px)', html: MARCA.replace(/sc-p/g, 'sc-c') }));
   const pino = h('span', { class: 'pino' });
   const foco = h('span', { class: 'foco' });
-  const pe = [h('span', { class: 'haste' }), h('span', { class: 'base' }), h('span', { class: 'base b2' })];
   const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1490%) translateZ(2px)` }));
-  const mesa = h('div', { class: 'mesa' }, pe, lados, h('i', { class: 'aro' }), disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
+  const mesa = h('div', { class: 'mesa' }, lados, h('i', { class: 'aro' }), disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
   return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco, pino, foco };
 }
 
