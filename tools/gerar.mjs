@@ -8,7 +8,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://sorteiocerto.com';
 const HOJE = new Date().toISOString().slice(0, 10);
 
-const LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#35e088"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#04140b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="sc-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb84d"/><stop offset=".45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#sc-g)"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 const NAV = [
@@ -28,7 +28,7 @@ function molde({ caminho, titulo, descricao, corpo, modo = '', scripts = '', jso
 <title>${titulo}</title>
 <meta name="description" content="${descricao}">
 <link rel="canonical" href="${url}">
-${indexar ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#0a0d0b">
+${indexar ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#0b0613">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Sorteio Certo">
@@ -86,6 +86,9 @@ const auditavel = `<section class="sec wrap"><h2>Um sorteio que qualquer pessoa 
 <div><dt>Resultado reproduzível</dt><dd>Lista e semente levam sempre aos mesmos ganhadores. Não existe “sortear de novo escondido”.</dd></div>
 </dl></aside></div></section>`;
 
+const arte = (nome, rotulo) => `<div class="arte" aria-hidden="true"><div class="halo"></div><div class="tilt"><div class="roda"></div><span class="seta"></span></div><div class="ficha"><i>${CHECK}</i><span><b>${nome}</b><small>${rotulo}</small></span></div></div>`;
+const cta = (texto) => `<div class="cta"><a class="btn pri gde" style="margin-left:0" href="#ferramenta">${texto}</a></div>`;
+
 const paginas = [];
 
 // ---------- início: comentários do Instagram ----------
@@ -108,11 +111,12 @@ const paginas = [];
     descricao: desc,
     jsonld: [appLd('Sorteio Certo', '/', desc), faqLd(faq)],
     scripts: '<script type="module" src="/assets/js/app.js"></script>',
-    corpo: `<section class="abre wrap">
+    corpo: `<section class="abre wrap"><div>
 <h1>Sorteio de Instagram que <em>ninguém contesta</em></h1>
 <p class="sub">Cole os comentários do post, escolha as regras e sorteie. O resultado sai com link público e conferência automática, pronto para postar nos stories.</p>
 <ul class="selos"><li>${CHECK}Grátis, sem cadastro</li><li>${CHECK}Sem pedir sua senha</li><li>${CHECK}Resultado auditável</li></ul>
-</section>
+${cta('Fazer sorteio grátis')}
+</div>${arte('@mari.confeitaria', 'Ganhadora')}</section>
 <div class="wrap" id="ferramenta"><noscript><p class="aviso alerta">Ative o JavaScript do navegador para usar o sorteador.</p></noscript></div>
 <section class="sec wrap"><h2>Como fazer um sorteio no Instagram</h2>
 <div class="tres">
@@ -157,11 +161,12 @@ ${outros('/')}`,
     descricao: desc,
     jsonld: [appLd('Sorteador de nomes', '/sorteador-de-nomes/', desc), faqLd(faq)],
     scripts: '<script type="module" src="/assets/js/app.js"></script>',
-    corpo: `<section class="abre wrap">
+    corpo: `<section class="abre wrap"><div>
 <h1>Sorteador de nomes <em>rápido e justo</em></h1>
 <p class="sub">Cole a lista, escolha quantos nomes quer sortear e pronto. Sem cadastro, com resultado que dá para compartilhar e conferir.</p>
 <ul class="selos"><li>${CHECK}Grátis</li><li>${CHECK}Até 100 nomes por sorteio</li><li>${CHECK}Com suplentes</li></ul>
-</section>
+${cta('Sortear nomes agora')}
+</div>${arte('Camila Duarte', 'Nome sorteado')}</section>
 <div class="wrap" id="ferramenta"><noscript><p class="aviso alerta">Ative o JavaScript do navegador para usar o sorteador.</p></noscript></div>
 <section class="sec wrap"><h2>Como sortear nomes</h2>
 <div class="tres">
@@ -190,11 +195,12 @@ ${outros('/sorteador-de-nomes/')}`,
     descricao: desc,
     jsonld: [appLd('Sorteador de números', '/sorteador-de-numeros/', desc), faqLd(faq)],
     scripts: '<script type="module" src="/assets/js/app.js"></script>',
-    corpo: `<section class="abre wrap">
+    corpo: `<section class="abre wrap"><div>
 <h1>Sorteador de números <em>em um clique</em></h1>
 <p class="sub">Escolha o intervalo, diga quantos números quer e sorteie. Com ou sem repetição, com resultado para compartilhar.</p>
 <ul class="selos"><li>${CHECK}Grátis</li><li>${CHECK}Qualquer intervalo</li><li>${CHECK}Resultado conferível</li></ul>
-</section>
+${cta('Sortear números agora')}
+</div>${arte('Número 27', 'Sorteado')}</section>
 <div class="wrap" id="ferramenta"><noscript><p class="aviso alerta">Ative o JavaScript do navegador para usar o sorteador.</p></noscript></div>
 <section class="sec wrap"><h2>Como sortear números</h2>
 <div class="tres">
@@ -230,8 +236,8 @@ paginas.push({
     caminho: '/planos/',
     titulo: 'Planos e preços | Sorteio Certo',
     descricao: 'Sorteio de Instagram grátis até 300 participantes. Plano Pro por sorteio, pago no Pix, e plano mensal para agências e social media.',
-    corpo: `<section class="abre wrap">
-<h1>Comece grátis. <em>Pague só se precisar.</em></h1>
+    corpo: `<section class="abre so wrap">
+<h1 style="max-width:18ch">Comece grátis. <em>Pague só se precisar.</em></h1>
 <p class="sub">A maioria dos sorteios cabe no plano grátis. Para posts grandes ou para quem faz sorteio toda semana, o Pix libera o resto na hora.</p>
 <p class="faixa"><strong>Lançamento:</strong> por tempo limitado, todos os recursos do Pro estão liberados sem custo. Aproveite para testar.</p>
 <div class="planos">

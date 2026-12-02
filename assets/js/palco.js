@@ -1,52 +1,93 @@
-// O palco: contagem, roleta de nomes e revelação. Proporção de stories (9:16) para gravar a tela.
+// O palco: contagem, roleta e revelação dourada. Proporção de stories (9:16) para gravar a tela.
+// A roleta é desenhada uma vez num canvas e só gira por transform, para ficar leve em qualquer celular.
 import { h, plural, rotuloTipo, mostrar } from './dom.js';
 
-const MARCA = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#35e088"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#04140b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MARCA = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><defs><linearGradient id="sc-p" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb84d"/><stop offset=".45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#sc-p)"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const LINHA = 64;
+const FATIAS = 12;
+const CORES = ['#e8348a', '#3b2163', '#8a45f5', '#24143d', '#f3b545', '#3b2163'];
 
-function confete(canvas) {
+// Brilho de partículas: dourado, rosa e roxo, saindo do centro.
+function brilho(canvas) {
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const L = canvas.clientWidth, A = canvas.clientHeight;
   canvas.width = L * dpr; canvas.height = A * dpr;
-  ctx.scale(dpr, dpr);
-  const cores = ['#35e088', '#ffcf4d', '#eef2ee', '#1fa864'];
-  const ps = Array.from({ length: 110 }, (_, i) => {
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
-    const v = 7 + Math.random() * 11;
-    return { x: L / 2, y: A * 0.52, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.28 + Math.random() * 0.12, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, c: cores[i % cores.length] };
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cores = ['#ffd166', '#ffe9b0', '#ff4d97', '#b77dff', '#ffffff', '#f3b545'];
+  const ps = Array.from({ length: 130 }, (_, i) => {
+    const ang = Math.random() * Math.PI * 2;
+    const v = 2 + Math.random() * 11;
+    return { x: L / 2, y: A * 0.5, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 2.5, r: 1.2 + Math.random() * 3.2, c: cores[i % cores.length], fita: i % 4 === 0, g: Math.random() * 6 };
   });
   const ini = performance.now();
+  let antes = ini;
   (function quadro(t) {
     const idade = t - ini;
+    const passo = Math.min(2.5, (t - antes) / 16.7); antes = t;
     ctx.clearRect(0, 0, L, A);
-    if (idade > 2600) return;
-    ctx.globalAlpha = Math.max(0, 1 - Math.max(0, idade - 1700) / 900);
+    if (idade > 3000) return;
+    ctx.globalAlpha = Math.max(0, 1 - Math.max(0, idade - 1900) / 1100);
     for (const p of ps) {
-      p.vx *= 0.985; p.vy = p.vy * 0.985 + p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
-      ctx.restore();
+      p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.16 * passo; p.x += p.vx * passo; p.y += p.vy * passo; p.g += 0.2 * passo;
+      ctx.fillStyle = p.c;
+      if (p.fita) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.g);
+        ctx.fillRect(-p.r * 1.6, -p.r * 0.7, p.r * 3.2, p.r * 1.4 * Math.abs(Math.cos(p.g)) + 0.6); ctx.restore();
+      } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }
     }
     requestAnimationFrame(quadro);
   })(ini);
 }
 
-function nomesDaFita(reg, amostra, alvo, tamanho) {
-  const sorteia = () => {
-    if (amostra) return amostra[Math.floor(Math.random() * amostra.length)];
-    return String(reg.min + Math.floor(Math.random() * (reg.max - reg.min + 1)));
-  };
-  const fita = [];
-  for (let i = 0; i < tamanho; i++) {
-    let n = sorteia();
-    // evita o mesmo nome duas vezes seguidas e ao lado do alvo, quando a lista permite
-    for (let t = 0; t < 6 && (n === fita[i - 1] || (Math.abs(i - (tamanho - 3)) === 1 && n === alvo)); t++) n = sorteia();
-    fita.push(n);
+function desenharRoda(nomes) {
+  // resolução conforme a tela, para o texto ficar nítido sem pesar em aparelhos simples
+  const T = Math.round(Math.min(1500, Math.max(700, Math.min(innerWidth, innerHeight * 0.56) * Math.min(3, devicePixelRatio || 1) * 1.1))), R = T / 2, k = T / 900;
+  const c = document.createElement('canvas');
+  c.width = T; c.height = T;
+  const x = c.getContext('2d');
+  const passo = (Math.PI * 2) / nomes.length;
+  nomes.forEach((nome, i) => {
+    const cor = CORES[i % CORES.length];
+    x.beginPath(); x.moveTo(R, R); x.arc(R, R, R, i * passo, (i + 1) * passo); x.closePath();
+    x.fillStyle = cor; x.fill();
+    x.strokeStyle = '#0b0613'; x.lineWidth = 5 * k; x.stroke();
+    x.save();
+    x.translate(R, R); x.rotate((i + 0.5) * passo);
+    x.fillStyle = cor === '#f3b545' ? '#2b1a00' : '#ffffff';
+    x.textAlign = 'right'; x.textBaseline = 'middle';
+    let tam = 44 * k, txt = String(nome);
+    const cabe = R * 0.62;
+    do { x.font = `700 ${tam}px Bricolage, Inter, system-ui, sans-serif`; tam -= 2 * k; } while (x.measureText(txt).width > cabe && tam > 24 * k);
+    while (x.measureText(txt).width > cabe && txt.length > 4) txt = `${txt.slice(0, -2)}…`;
+    x.fillText(txt, R * 0.93, 0);
+    x.restore();
+  });
+  const sombra = x.createRadialGradient(R, R, R * 0.55, R, R, R);
+  sombra.addColorStop(0, 'rgba(11,6,19,0)'); sombra.addColorStop(1, 'rgba(11,6,19,.34)');
+  x.fillStyle = sombra; x.beginPath(); x.arc(R, R, R, 0, 6.3); x.fill();
+  return c;
+}
+
+function nomesDaRoda(reg, amostra, alvo) {
+  const unicos = amostra ? [...new Set(amostra)].filter((n) => n !== alvo) : null;
+  const saida = [];
+  for (let i = 0; i < FATIAS - 1; i++) {
+    if (unicos) {
+      if (!unicos.length) break;
+      saida.push(unicos.splice(Math.floor(Math.random() * unicos.length), 1)[0]);
+    } else {
+      let n, t = 0;
+      do { n = String(reg.min + Math.floor(Math.random() * (reg.max - reg.min + 1))); } while ((n === alvo || saida.includes(n)) && t++ < 20);
+      if (n !== alvo && !saida.includes(n)) saida.push(n);
+    }
   }
-  fita[tamanho - 3] = alvo; // o alvo para na linha do meio (2 linhas abaixo dele ficam visíveis)
-  return fita;
+  // completa com repetição quando há poucos participantes, sem deixar iguais lado a lado
+  const base = saida.slice();
+  while (saida.length < 5 && base.length) saida.push(base[saida.length % base.length]);
+  const pos = Math.floor(Math.random() * (saida.length + 1));
+  saida.splice(pos, 0, alvo);
+  return { nomes: saida, pos };
 }
 
 export function tocarPalco(reg, amostra) {
@@ -54,7 +95,8 @@ export function tocarPalco(reg, amostra) {
     const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const meio = h('div', { class: 'meio' });
     const pe = h('div', { class: 'pe' });
-    const canvas = h('canvas');
+    const canvas = h('canvas', { class: 'fx' });
+    const luzes = h('div', { class: 'luzes' });
     let pulou = false;
     const pular = h('button', { class: 'sair', type: 'button', onclick: () => { pulou = true; } }, 'Pular');
     const quantos = reg.tipo === 'numeros'
@@ -62,7 +104,7 @@ export function tocarPalco(reg, amostra) {
       : plural(reg.pessoas, 'participante', 'participantes');
     const palco = h('div', { class: 'palco', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sorteio em andamento' },
       h('div', { class: 'quadro' },
-        canvas,
+        luzes, canvas,
         h('div', { class: 'cab' },
           h('div', { class: 'marca', html: `${MARCA}<span>Sorteio Certo</span>` }),
           h('h2', {}, reg.titulo || rotuloTipo(reg.tipo)),
@@ -81,6 +123,7 @@ export function tocarPalco(reg, amostra) {
 
     (async () => {
       if (!calmo) {
+        try { await document.fonts.load('700 40px Bricolage'); } catch { /* segue com a fonte do sistema */ }
         for (const n of [3, 2, 1]) {
           if (pulou) break;
           meio.replaceChildren(h('div', { class: 'conta-reg' }, n));
@@ -89,37 +132,51 @@ export function tocarPalco(reg, amostra) {
         const animar = Math.min(reg.ganhadores.length, 5);
         for (let i = 0; i < animar && !pulou; i++) {
           const alvo = mostrar(reg, reg.ganhadores[i]);
-          const tam = i === 0 ? 46 : 30;
-          const fita = h('div', { class: 'fita' }, nomesDaFita(reg, amostra, alvo, tam).map((n) => h('div', {}, n)));
-          meio.replaceChildren(h('div', { class: 'roleta' }, fita, h('div', { class: 'mira' })));
-          const dur = i === 0 ? 4600 : 3000;
-          const fim = -(tam - 5) * LINHA;
-          const anim = fita.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${fim}px)` }], { duration: dur, easing: 'cubic-bezier(.12,.72,.14,1)', fill: 'forwards' });
-          await Promise.race([anim.finished, pausa(dur + 100)]);
+          const { nomes, pos } = nomesDaRoda(reg, amostra, alvo);
+          const disco = h('div', { class: 'disco' }, desenharRoda(nomes));
+          luzes.classList.remove('on');
+          meio.replaceChildren(h('div', { class: 'roleta' },
+            h('div', { class: 'inclina' }, disco, h('div', { class: 'cubo', html: MARCA.replace(/sc-p/g, 'sc-c') })),
+            h('span', { class: 'seta' })));
+          const fatia = 360 / nomes.length;
+          const folga = (Math.random() - 0.5) * fatia * 0.6;
+          const voltas = i === 0 ? 6 : 4;
+          const fim = 360 * voltas + 270 - (pos + 0.5) * fatia + folga;
+          const dur = i === 0 ? 5600 : 3800;
+          const quadros = [{ transform: 'rotate(0deg)' }, { transform: `rotate(${fim}deg)` }];
+          if (disco.animate) {
+            const anim = disco.animate(quadros, { duration: dur, easing: 'cubic-bezier(.16,.72,.12,1)', fill: 'forwards' });
+            await Promise.race([anim.finished.catch(() => {}), pausa(dur + 150)]);
+          } else {
+            disco.style.transition = `transform ${dur}ms cubic-bezier(.16,.72,.12,1)`;
+            disco.getBoundingClientRect(); disco.style.transform = `rotate(${fim}deg)`;
+            await pausa(dur + 100);
+          }
           if (pulou) break;
-          fita.children[tam - 3].style.color = 'var(--text)';
-          await pausa(450);
+          await pausa(650);
           if (pulou) break;
           const coment = reg.comentarios?.[reg.ganhadores[i]];
+          luzes.classList.add('on');
           meio.replaceChildren(h('div', { class: 'rev' },
             h('span', { class: 'qual' }, reg.tipo === 'numeros'
               ? (reg.ganhadores.length > 1 ? `Número ${i + 1} de ${reg.ganhadores.length}` : 'Número sorteado')
               : (reg.ganhadores.length > 1 ? `Ganhador(a) ${i + 1} de ${reg.ganhadores.length}` : 'Ganhador(a)')),
             h('div', { class: 'quem' }, alvo),
             coment && h('p', { class: 'disse' }, `“${coment}”`)));
-          confete(canvas);
-          await pausa(reg.ganhadores.length > 1 ? 2600 : 2200);
+          brilho(canvas);
+          await pausa(reg.ganhadores.length > 1 ? 2800 : 2400);
         }
       }
       // fechamento: todos os sorteados numa tela só, boa para o print
       pular.remove();
+      luzes.classList.add('on');
       const muitos = reg.ganhadores.length > 5;
       meio.replaceChildren(h('div', { class: `fim${muitos ? ' muitos' : ''}` },
         h('span', { class: 'rev' }, h('span', { class: 'qual' }, reg.tipo === 'numeros' ? 'Resultado' : (reg.ganhadores.length > 1 ? 'Ganhadores' : 'Ganhador(a)'))),
         h('ol', {}, reg.ganhadores.slice(0, 10).map((g, i) => h('li', {}, h('i', {}, i + 1), mostrar(reg, g)))),
         reg.ganhadores.length > 10 && h('p', { class: 'sups' }, `e mais ${reg.ganhadores.length - 10} no resultado completo`),
         reg.suplentes?.length ? h('p', { class: 'sups' }, `Suplentes: ${reg.suplentes.map((x) => mostrar(reg, x)).join(', ')}`) : null));
-      if (!calmo && reg.ganhadores.length > 1) confete(canvas);
+      if (!calmo && reg.ganhadores.length > 1) brilho(canvas);
       pe.prepend(h('button', { class: 'btn pri', type: 'button', onclick: sair }, 'Ver resultado e certificado'));
       pe.querySelector('button').focus();
     })();

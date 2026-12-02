@@ -3,7 +3,7 @@
 import { dataBR, rotuloTipo, mostrar, plural } from './dom.js';
 import { regrasEmTexto } from './resultado-ui.js';
 
-const VERDE = '#35e088', OURO = '#ffcf4d', FUNDO = '#0a0d0b', TEXTO = '#eef2ee', CINZA = '#95a39a';
+const ROSA = '#ff4d97', OURO = '#ffd166', FUNDO = '#0b0613', TEXTO = '#fbf8ff', CINZA = '#a99dbd';
 
 function carregar(src) {
   return new Promise((ok, erro) => {
@@ -34,7 +34,10 @@ function caber(ctx, texto, largura, tamanho, minimo, fonte) {
 }
 
 function arredondado(ctx, x, y, w, a, r) {
-  ctx.beginPath(); ctx.roundRect(x, y, w, a, r);
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, a, r); return; }
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + a, r); ctx.arcTo(x + w, y + a, x, y + a, r);
+  ctx.arcTo(x, y + a, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
 export async function imagemStories(reg) {
@@ -45,13 +48,18 @@ export async function imagemStories(reg) {
   c.width = L; c.height = A;
   const x = c.getContext('2d');
   x.fillStyle = FUNDO; x.fillRect(0, 0, L, A);
-  const g = x.createRadialGradient(L / 2, 0, 0, L / 2, 0, 1100);
-  g.addColorStop(0, '#14271d'); g.addColorStop(1, 'rgba(10,13,11,0)');
+  const g = x.createRadialGradient(L * 0.85, 0, 0, L * 0.85, 0, 1150);
+  g.addColorStop(0, 'rgba(155,77,255,.50)'); g.addColorStop(1, 'rgba(155,77,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, L, A);
+  const g2 = x.createRadialGradient(0, A, 0, 0, A, 1000);
+  g2.addColorStop(0, 'rgba(255,61,139,.30)'); g2.addColorStop(1, 'rgba(255,61,139,0)');
+  x.fillStyle = g2; x.fillRect(0, 0, L, A);
+  const marca = x.createLinearGradient(M, 314, M + 64, 250);
+  marca.addColorStop(0, '#ffb84d'); marca.addColorStop(0.45, '#ff3d8b'); marca.addColorStop(1, '#9b4dff');
 
   // marca
-  x.fillStyle = VERDE; arredondado(x, M, 250, 64, 64, 18); x.fill();
-  x.strokeStyle = '#04140b'; x.lineWidth = 7.5; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.fillStyle = marca; arredondado(x, M, 250, 64, 64, 19); x.fill();
+  x.strokeStyle = '#ffffff'; x.lineWidth = 7.5; x.lineCap = 'round'; x.lineJoin = 'round';
   x.beginPath(); x.moveTo(M + 18, 283); x.lineTo(M + 28, 293); x.lineTo(M + 47, 272); x.stroke();
   x.fillStyle = TEXTO; x.font = '700 40px Bricolage'; x.textBaseline = 'middle';
   x.fillText('Sorteio Certo', M + 84, 284);
@@ -70,7 +78,7 @@ export async function imagemStories(reg) {
   x.font = '700 30px Inter';
   const lr = x.measureText(rot).width + 56;
   x.fillStyle = OURO; arredondado(x, M, y, lr, 60, 30); x.fill();
-  x.fillStyle = '#221a00'; x.textBaseline = 'middle'; x.fillText(rot, M + 28, y + 31);
+  x.fillStyle = '#2b1a00'; x.textBaseline = 'middle'; x.fillText(rot, M + 28, y + 31);
   x.textBaseline = 'alphabetic';
   y += 110;
 
@@ -88,9 +96,9 @@ export async function imagemStories(reg) {
   } else {
     const alt = nomes.length > 5 ? 96 : 122;
     nomes.forEach((n, i) => {
-      x.fillStyle = 'rgba(255,255,255,.055)'; arredondado(x, M, y, L - 2 * M, alt - 18, 24); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.07)'; arredondado(x, M, y, L - 2 * M, alt - 18, 24); x.fill();
       x.fillStyle = OURO; x.beginPath(); x.arc(M + 56, y + (alt - 18) / 2, 28, 0, 7); x.fill();
-      x.fillStyle = '#221a00'; x.font = '800 30px Bricolage'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#2b1a00'; x.font = '800 30px Bricolage'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(i + 1, M + 56, y + (alt - 18) / 2 + 2);
       x.textAlign = 'left'; x.fillStyle = TEXTO;
       caber(x, n, L - 2 * M - 140, nomes.length > 5 ? 44 : 54, 26, '700 %px Bricolage');
@@ -102,9 +110,9 @@ export async function imagemStories(reg) {
   }
 
   // rodapé
-  x.fillStyle = 'rgba(53,224,136,.12)'; arredondado(x, M, A - 420, 418, 62, 31); x.fill();
-  x.strokeStyle = VERDE; x.lineWidth = 6; x.beginPath(); x.moveTo(M + 26, A - 388); x.lineTo(M + 36, A - 378); x.lineTo(M + 54, A - 399); x.stroke();
-  x.fillStyle = VERDE; x.font = '600 30px Inter'; x.textBaseline = 'middle'; x.fillText('Sorteio auditável', M + 74, A - 388);
+  x.fillStyle = 'rgba(255,209,102,.14)'; arredondado(x, M, A - 420, 418, 62, 31); x.fill();
+  x.strokeStyle = OURO; x.lineWidth = 6; x.beginPath(); x.moveTo(M + 26, A - 388); x.lineTo(M + 36, A - 378); x.lineTo(M + 54, A - 399); x.stroke();
+  x.fillStyle = OURO; x.font = '600 30px Inter'; x.textBaseline = 'middle'; x.fillText('Sorteio auditável', M + 74, A - 388);
   x.textBaseline = 'alphabetic';
   x.fillStyle = CINZA; x.font = '500 26px Inter';
   x.fillText(`Código de conferência: ${(reg.hash || reg.semente).slice(0, 16)}`, M, A - 310);
@@ -120,15 +128,16 @@ export async function certificadoPDF(reg, link) {
   const { jsPDF } = window.jspdf;
   const d = new jsPDF({ unit: 'mm', format: 'a4' });
   const L = 210, M = 20;
-  const cinza = [105, 115, 109], preto = [16, 22, 18];
+  const cinza = [112, 102, 128], preto = [24, 14, 38];
 
-  d.setFillColor(10, 13, 11); d.rect(0, 0, L, 46, 'F');
-  d.setFillColor(53, 224, 136); d.roundedRect(M, 15, 13, 13, 3.4, 3.4, 'F');
-  d.setDrawColor(4, 20, 11); d.setLineWidth(1.5); d.setLineCap('round'); d.setLineJoin('round');
+  d.setFillColor(11, 6, 19); d.rect(0, 0, L, 46, 'F');
+  d.setFillColor(255, 61, 139); d.rect(0, 46, L / 2, 1.2, 'F'); d.setFillColor(155, 77, 255); d.rect(L / 2, 46, L / 2, 1.2, 'F');
+  d.setFillColor(255, 61, 139); d.roundedRect(M, 15, 13, 13, 3.6, 3.6, 'F');
+  d.setDrawColor(255, 255, 255); d.setLineWidth(1.5); d.setLineCap('round'); d.setLineJoin('round');
   d.lines([[2.1, 2.2], [3.9, -4.4]], M + 3.6, 21.8, [1, 1], 'S', false);
-  d.setTextColor(238, 242, 238); d.setFont('helvetica', 'bold'); d.setFontSize(17);
+  d.setTextColor(251, 248, 255); d.setFont('helvetica', 'bold'); d.setFontSize(17);
   d.text('Sorteio Certo', M + 18, 23.8);
-  d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(149, 163, 154);
+  d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(169, 157, 189);
   d.text('sorteiocerto.com', L - M, 23.4, { align: 'right' });
   d.setFontSize(10); d.text('CERTIFICADO DE SORTEIO', M, 38, { charSpace: 0.6 });
 
@@ -145,7 +154,7 @@ export async function certificadoPDF(reg, link) {
     d.setFontSize(11.5); d.setTextColor(...preto);
     const t = d.splitTextToSize(limpo(valor), L - 2 * M - 52);
     d.text(t, M + 52, y); y += Math.max(1, t.length) * 5.4 + 3.2;
-    d.setDrawColor(226, 231, 227); d.setLineWidth(0.2); d.line(M, y - 4, L - M, y - 4); y += 2.6;
+    d.setDrawColor(232, 226, 240); d.setLineWidth(0.2); d.line(M, y - 4, L - M, y - 4); y += 2.6;
   };
   if (reg.tipo === 'numeros') linha('Intervalo', `${reg.min.toLocaleString('pt-BR')} a ${reg.max.toLocaleString('pt-BR')}`);
   else linha('Participantes', `${reg.pessoas.toLocaleString('pt-BR')}${reg.total !== reg.pessoas ? ` (${reg.total.toLocaleString('pt-BR')} chances)` : ''}`);
@@ -158,7 +167,7 @@ export async function certificadoPDF(reg, link) {
     itens.forEach((g, i) => {
       if (y > 232) return;
       const alt = destaque ? 12 : 8.5;
-      if (destaque) { d.setFillColor(238, 250, 243); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
+      if (destaque) { d.setFillColor(253, 240, 247); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
       d.setFont('helvetica', 'bold'); d.setFontSize(destaque ? 14 : 11.5); d.setTextColor(...preto);
       d.text(`${i + 1}.  ${limpo(mostrar(reg, g))}`, M + 4, y);
       y += alt + 1.6;
@@ -170,7 +179,7 @@ export async function certificadoPDF(reg, link) {
 
   // conferência
   const yb = 240;
-  d.setDrawColor(200, 208, 203); d.setLineWidth(0.3); d.roundedRect(M, yb, L - 2 * M, 38, 2.5, 2.5, 'S');
+  d.setDrawColor(212, 202, 226); d.setLineWidth(0.3); d.roundedRect(M, yb, L - 2 * M, 38, 2.5, 2.5, 'S');
   d.setFont('helvetica', 'bold'); d.setFontSize(10.5); d.setTextColor(...preto); d.text('Como conferir este sorteio', M + 5, yb + 7.5);
   d.setFont('helvetica', 'normal'); d.setFontSize(8.6); d.setTextColor(...cinza);
   const temQr = link.length < 900;

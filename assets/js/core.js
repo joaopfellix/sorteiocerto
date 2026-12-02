@@ -196,18 +196,25 @@ export async function conferir(reg) {
 }
 
 // Link que carrega o registro inteiro, para funcionar mesmo sem servidor.
+// Prefixo "z" = comprimido; "j" = texto puro, para navegadores antigos sem CompressionStream.
+const para64 = (bytes) => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const de64 = (txt) => Uint8Array.from(atob(txt.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
 export async function empacotar(reg) {
   const bytes = enc.encode(JSON.stringify(reg));
+  if (typeof CompressionStream === 'undefined') return `j${para64(bytes)}`;
   const fluxo = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-  const comp = new Uint8Array(await new Response(fluxo).arrayBuffer());
-  let bin = '';
-  for (const b of comp) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `z${para64(new Uint8Array(await new Response(fluxo).arrayBuffer()))}`;
 }
 
 export async function desempacotar(txt) {
-  const bin = atob(txt.replace(/-/g, '+').replace(/_/g, '/'));
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const bytes = de64(txt.slice(1));
+  if (txt[0] === 'j') return JSON.parse(new TextDecoder().decode(bytes));
+  if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador é antigo demais para abrir o link. Atualize o navegador.');
   const fluxo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(fluxo).text());
 }
