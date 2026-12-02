@@ -5,6 +5,7 @@ import { h, plural, rotuloTipo, mostrar } from './dom.js';
 const MARCA = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><defs><linearGradient id="sc-p" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb84d"/><stop offset=".45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#sc-p)"/><path d="M9 16.5l5 5L23.5 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const FATIAS = 12;
+const POSE = 'rotateX(36deg)'; // inclinação fixa da roleta durante o giro
 const CORES = ['#f8408f', '#f3e8ff', '#8b5cf6', '#ffe4f0', '#fbbf24', '#ede4ff'];
 const CLARAS = new Set(['#f3e8ff', '#ffe4f0', '#fbbf24', '#ede4ff']);
 const TROFEU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
@@ -16,8 +17,10 @@ export function montarRoda(face) {
   const cubo = h('div', { class: 'cubo' },
     Array.from({ length: 4 }, (_, i) => h('i', { style: `transform:translateZ(${(i + 1) * 3}px)` })),
     h('span', { class: 'tampa', style: 'transform:translateZ(15px)', html: MARCA.replace(/sc-p/g, 'sc-c') }));
-  const mesa = h('div', { class: 'mesa' }, lados, disco, h('span', { class: 'lustro' }), cubo, h('span', { class: 'pino' }));
-  return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco };
+  const pino = h('span', { class: 'pino' });
+  const foco = h('span', { class: 'foco' });
+  const mesa = h('div', { class: 'mesa' }, lados, disco, foco, h('span', { class: 'lustro' }), cubo, pino);
+  return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco, pino, foco };
 }
 
 // Brilho de partículas: dourado, rosa e roxo, saindo do centro.
@@ -70,11 +73,18 @@ function desenharRoda(nomes) {
     x.fillStyle = CLARAS.has(cor) ? '#3a1d5c' : '#ffffff';
     x.textAlign = 'right'; x.textBaseline = 'middle';
     let tam = 44 * k, txt = String(nome);
-    const cabe = R * 0.62;
+    const cabe = R * 0.6;
     do { x.font = `700 ${tam}px Bricolage, Inter, system-ui, sans-serif`; tam -= 2 * k; } while (x.measureText(txt).width > cabe && tam > 24 * k);
     while (x.measureText(txt).width > cabe && txt.length > 4) txt = `${txt.slice(0, -2)}…`;
-    x.fillText(txt, R * 0.94, 0);
+    x.fillText(txt, R * 0.9, 0);
     x.restore();
+  });
+  // pinos dourados em cada divisão: é neles que a palheta bate
+  nomes.forEach((_, i) => {
+    const a = i * passo, px = R + Math.cos(a) * R * 0.955, py = R + Math.sin(a) * R * 0.955;
+    x.beginPath(); x.arc(px, py + 2 * k, 11 * k, 0, 6.3); x.fillStyle = 'rgba(60,20,90,.28)'; x.fill();
+    x.beginPath(); x.arc(px, py, 11 * k, 0, 6.3); x.fillStyle = '#f5b301'; x.fill();
+    x.beginPath(); x.arc(px - 3 * k, py - 3 * k, 4.5 * k, 0, 6.3); x.fillStyle = '#fff6cf'; x.fill();
   });
   return c;
 }
@@ -143,27 +153,55 @@ export function tocarPalco(reg, amostra) {
         for (let i = 0; i < animar && !pulou; i++) {
           const alvo = mostrar(reg, reg.ganhadores[i]);
           const { nomes, pos } = nomesDaRoda(reg, amostra, alvo);
-          const { raiz, mesa, disco } = montarRoda(desenharRoda(nomes));
+          const { raiz, mesa, disco, pino, foco } = montarRoda(desenharRoda(nomes));
           luzes.classList.remove('on');
           meio.replaceChildren(raiz);
           const fatia = 360 / nomes.length;
           const folga = (Math.random() - 0.5) * fatia * 0.6;
-          const voltas = i === 0 ? 6 : 4;
+          const voltas = i === 0 ? 7 : 5;
           const fim = 360 * voltas + 270 - (pos + 0.5) * fatia + folga;
-          const dur = i === 0 ? 6000 : 4000;
-          const curva = 'cubic-bezier(.16,.72,.12,1)';
+          const dur = i === 0 ? 7200 : 4800;
+          const curva = 'cubic-bezier(.11,.62,.09,1)';
+          const RECUO = -16;
+          foco.style.background = `conic-gradient(from ${folga - fatia / 2}deg,rgba(255,255,255,0) 0 ${fatia}deg,rgba(255,255,255,.62) 0)`;
           if (disco.animate) {
-            // a "câmera" sobe enquanto a roleta desacelera, e termina quase de frente para o nome
-            mesa.animate([{ transform: 'rotateX(60deg)' }, { transform: 'rotateX(40deg)', offset: 0.8 }, { transform: 'rotateX(22deg)' }], { duration: dur + 500, easing: 'ease-in-out', fill: 'forwards' });
-            const anim = disco.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${fim}deg)` }], { duration: dur, easing: curva, fill: 'forwards' });
+            // 1) a roleta entra e fica parada num ângulo fixo: nada de câmera balançando durante o giro
+            mesa.animate([{ transform: 'rotateX(64deg) scale(.55)' }, { transform: `${POSE} scale(1.04)`, offset: 0.7 }, { transform: `${POSE} scale(1)` }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+            await pausa(520);
+            // 2) puxa para trás, como a mão pegando impulso
+            disco.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${RECUO}deg)` }], { duration: 430, easing: 'cubic-bezier(.3,0,.3,1)', fill: 'forwards' });
+            await pausa(430);
+            // 3) solta: dispara rápido e vai perdendo força bem devagar, com a palheta batendo em cada pino
+            const anim = disco.animate([{ transform: `rotate(${RECUO}deg)` }, { transform: `rotate(${fim}deg)` }], { duration: dur, easing: curva, fill: 'forwards' });
+            let vivo = true, antes = performance.now(), angAntes = RECUO, casa = Math.floor((RECUO + 90) / fatia), k = 0;
+            (function bate(t) {
+              if (!vivo && Math.abs(k) < 0.3) { pino.style.setProperty('--k', '0deg'); return; }
+              const dt = Math.max(1, t - antes); antes = t;
+              let prog = 1;
+              try { const p = anim.effect.getComputedTiming().progress; if (p != null) prog = p; } catch { vivo = false; }
+              const ang = RECUO + (fim - RECUO) * prog;
+              const agora = Math.floor((ang + 90) / fatia);
+              if (agora !== casa) { casa = agora; k = -Math.min(34, 9 + ((ang - angAntes) / dt) * 46); }
+              else k *= Math.exp(-dt / 85);
+              angAntes = ang;
+              pino.style.setProperty('--k', `${k.toFixed(1)}deg`);
+              requestAnimationFrame(bate);
+            })(antes);
             await Promise.race([anim.finished.catch(() => {}), pausa(dur + 150)]);
+            vivo = false;
+            if (pulou) break;
+            // 4) parou: a fatia sorteada acende e a roleta vem para a frente
+            await pausa(260);
+            foco.classList.add('on');
+            mesa.animate([{ transform: `${POSE} scale(1)` }, { transform: 'rotateX(14deg) scale(1.07)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
           } else {
             disco.style.transition = `transform ${dur}ms ${curva}`;
             disco.getBoundingClientRect(); disco.style.transform = `rotate(${fim}deg)`;
             await pausa(dur + 100);
+            foco.classList.add('on');
           }
           if (pulou) break;
-          await pausa(900);
+          await pausa(1500);
           if (pulou) break;
           const coment = reg.comentarios?.[reg.ganhadores[i]];
           luzes.classList.add('on');
