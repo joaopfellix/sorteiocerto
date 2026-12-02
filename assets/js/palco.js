@@ -18,7 +18,7 @@ export function montarRoda(face) {
     h('span', { class: 'tampa', style: 'transform:translateZ(15px)', html: MARCA.replace(/sc-p/g, 'sc-c') }));
   const pino = h('span', { class: 'pino' });
   const foco = h('span', { class: 'foco' });
-  const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1490%) translateZ(2px)` }));
+  const luzes = Array.from({ length: 16 }, (_, i) => h('b', { class: 'luz', style: `transform:rotate(${i * 22.5 + 11.25}deg) translateY(-1425%) translateZ(2px)` }));
   const mesa = h('div', { class: 'mesa' }, lados, h('i', { class: 'aro' }), disco, luzes, foco, h('span', { class: 'lustro' }), cubo, pino);
   return { raiz: h('div', { class: 'r3d roleta' }, h('span', { class: 'chao' }), mesa), mesa, disco, pino, foco };
 }
