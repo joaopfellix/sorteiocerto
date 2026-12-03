@@ -31,7 +31,7 @@ export async function passeAtivo() {
   return { passe: p, ate: new Date(d.exp * 1000) };
 }
 
-const api = (caminho, opcoes) => fetch(`${CONFIG.api}/sorteio-pix/${caminho}`, opcoes).then(async (r) => ({ ok: r.ok, status: r.status, corpo: await r.json().catch(() => ({})) }));
+const api = (caminho, opcoes) => fetch(`${CONFIG.apiPix}/${caminho}`, opcoes).then(async (r) => ({ ok: r.ok, status: r.status, corpo: await r.json().catch(() => ({})) }));
 const hora = (d) => d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 async function desenharQR(canvas, texto) {
