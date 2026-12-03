@@ -12,3 +12,7 @@ create table if not exists public.sc_pagamentos (
 create index if not exists sc_pagamentos_ip_idx on public.sc_pagamentos (ip, criado_em desc);
 alter table public.sc_pagamentos enable row level security;
 -- sem políticas de propósito: ninguém acessa pela chave pública.
+
+-- Configuração que só o servidor lê (client_id, chave_privada, webhook_k). Os valores não ficam no repositório.
+create table if not exists public.sc_config (nome text primary key, valor text not null);
+alter table public.sc_config enable row level security;

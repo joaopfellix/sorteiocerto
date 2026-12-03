@@ -2,8 +2,9 @@
 //   POST /sorteio-pix/criar    cria a cobrança e devolve { id, pix, valor }
 //   GET  /sorteio-pix/status   ?id=  devolve { pago, passe? }
 //   POST /sorteio-pix/webhook  ?k=   aviso do Sync Pay (cashin.created / cashin.updated)
-// Segredos (Supabase > Edge Functions > Secrets): SYNCPAY_CLIENT_ID, SYNCPAY_CLIENT_SECRET,
-// SC_CHAVE_PRIVADA (JWK ECDSA P-256 que assina o passe) e SC_WEBHOOK_K (chave do endereço do webhook).
+// Segredo do Sync Pay: SYNCPAY_CLIENT_SECRET (Supabase > Edge Functions > Secrets).
+// O resto fica na tabela fechada sc_config: client_id, chave_privada (JWK ECDSA P-256 que assina o passe)
+// e webhook_k (chave do endereço do webhook).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SYNC = 'https://api.syncpayments.com.br/api/partner/v1';
@@ -14,6 +15,16 @@ const ORIGENS = ['https://sorteiocerto.com', 'https://www.sorteiocerto.com'];
 
 const env = (n: string) => Deno.env.get(n) ?? '';
 const banco = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+
+let config: Record<string, string> | null = null;
+async function cfg(nome: string): Promise<string> {
+  if (!config) {
+    const { data, error } = await banco.from('sc_config').select('nome,valor');
+    if (error) throw new Error(`config ${error.message}`);
+    config = Object.fromEntries((data ?? []).map((l) => [l.nome, l.valor]));
+  }
+  return config[nome] ?? '';
+}
 
 function cors(req: Request) {
   const o = req.headers.get('origin') ?? '';
@@ -33,7 +44,7 @@ async function tokenSync(): Promise<string> {
   if (token.valor && Date.now() < token.ate) return token.valor;
   const r = await fetch(`${SYNC}/auth-token`, {
     method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ client_id: env('SYNCPAY_CLIENT_ID'), client_secret: env('SYNCPAY_CLIENT_SECRET') }),
+    body: JSON.stringify({ client_id: await cfg('client_id'), client_secret: env('SYNCPAY_CLIENT_SECRET') }),
   });
   if (!r.ok) throw new Error(`auth ${r.status}`);
   const d = await r.json();
@@ -51,7 +62,7 @@ const pagoNoSync = (s: unknown) => ['completed', 'paid', 'approved'].includes(St
 const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 let chave: CryptoKey | null = null;
 async function passe(id: string, pagoEm: Date): Promise<string> {
-  chave ??= await crypto.subtle.importKey('jwk', JSON.parse(env('SC_CHAVE_PRIVADA')), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  chave ??= await crypto.subtle.importKey('jwk', JSON.parse(await cfg('chave_privada')), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const ini = Math.floor(pagoEm.getTime() / 1000);
   const dados = b64u(new TextEncoder().encode(JSON.stringify({ id, ini, exp: ini + HORAS * 3600 })));
   const ass = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, chave, new TextEncoder().encode(dados)));
@@ -74,7 +85,7 @@ async function criar(req: Request) {
   const corpo: Record<string, unknown> = {
     amount: VALOR,
     description: 'Sorteio Certo Pro 24h',
-    webhook_url: `${env('SUPABASE_URL')}/functions/v1/sorteio-pix/webhook?k=${env('SC_WEBHOOK_K')}`,
+    webhook_url: `${env('SUPABASE_URL')}/functions/v1/sorteio-pix/webhook?k=${await cfg('webhook_k')}`,
   };
   if (c && typeof c === 'object') {
     corpo.client = {
@@ -122,7 +133,8 @@ async function status(req: Request, url: URL) {
 }
 
 async function webhook(req: Request, url: URL) {
-  if (!env('SC_WEBHOOK_K') || url.searchParams.get('k') !== env('SC_WEBHOOK_K')) return new Response('nao', { status: 401 });
+  const k = await cfg('webhook_k');
+  if (!k || url.searchParams.get('k') !== k) return new Response('nao', { status: 401 });
   const corpo = await req.json().catch(() => ({}));
   const d = corpo?.data ?? corpo;
   const identificador = String(d?.id ?? d?.identifier ?? d?.reference_id ?? '');
