@@ -8,16 +8,19 @@ const PENDENTE = 'sc_pix_pendente';
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 // Devolve os dados do passe se a assinatura confere. "em" é o instante (ms) em que ele precisa estar valendo.
-export async function conferirPasse(passe, em = Date.now()) {
+export async function conferirPasse(passe, em = Date.now(), antes = 60000) {
   try {
     const [dados, assinatura] = String(passe).split('.');
     const chave = await crypto.subtle.importKey('jwk', CONFIG.chavePasse, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, chave, b64u(assinatura), new TextEncoder().encode(dados));
     if (!ok) return null;
     const d = JSON.parse(new TextDecoder().decode(b64u(dados)));
-    return d.exp * 1000 > em && d.ini * 1000 <= em + 60000 ? d : null;
+    return d.exp * 1000 > em && d.ini * 1000 <= em + antes ? d : null;
   } catch { return null; }
 }
+
+// Um sorteio é Pro quando leva um passe verdadeiro, pago até 24 horas depois dele ou ainda valendo na hora dele.
+export const sorteioPro = async (reg) => !!(CONFIG.pagamentoAtivo && reg.passe && await conferirPasse(reg.passe, Date.parse(reg.quando), 86400000));
 
 export async function passeAtivo() {
   let p = null;
@@ -175,7 +178,7 @@ export function pedirPro(motivo = 'planos') {
       h('span', { class: 'pix-tag' }, 'Sorteio Certo Pro'),
       h('h2', {}, `Libere tudo por R$ ${CONFIG.precoPro}`),
       h('p', { class: 'pix-sub' }, MOTIVOS[motivo] || MOTIVOS.planos),
-      h('ul', { class: 'pix-lista' }, li('Participantes ilimitados'), li('Certificado em PDF com QR de conferência'), li('Vale por 24 horas, para quantos sorteios quiser'), li('Pix sem cadastro, liberado na hora')),
+      h('ul', { class: 'pix-lista' }, li('Participantes ilimitados'), li('Resultado só com a sua marca, sem a chamada do My Dev Hub'), li('Certificado em PDF com QR de conferência'), li('Vale por 24 horas, para quantos sorteios quiser'), li('Pix sem cadastro, liberado na hora')),
       h('button', { class: 'btn pri', type: 'button', onclick: () => (pend && Date.now() - pend.t < 25 * 60000 ? mostrarPix(pend.id, pend.pix) : criar()) }, 'Pagar com Pix'),
       h('p', { class: 'pix-nota' }, 'Pagamento único. Não é assinatura.'));
     corpo.querySelector('button').focus();

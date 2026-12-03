@@ -224,7 +224,8 @@ export function tocarPalco(reg, amostra) {
         h('span', { class: 'rev' }, h('span', { class: 'qual' }, reg.tipo === 'numeros' ? 'Resultado' : (reg.ganhadores.length > 1 ? 'Ganhadores' : 'Ganhador(a)'))),
         h('ol', {}, reg.ganhadores.slice(0, 10).map((g, i) => h('li', {}, h('i', {}, i + 1), mostrar(reg, g)))),
         reg.ganhadores.length > 10 && h('p', { class: 'sups' }, `e mais ${reg.ganhadores.length - 10} no resultado completo`),
-        reg.suplentes?.length ? h('p', { class: 'sups' }, `Suplentes: ${reg.suplentes.map((x) => mostrar(reg, x)).join(', ')}`) : null));
+        reg.suplentes?.length ? h('p', { class: 'sups' }, `Suplentes: ${reg.suplentes.map((x) => mostrar(reg, x)).join(', ')}`) : null,
+        reg.plano !== 'pro' && h('p', { class: 'feito' }, 'Sites e sistemas para o seu negócio: ', h('b', {}, 'mydevhub.club'))));
       if (!calmo && reg.ganhadores.length > 1) brilho(canvas);
       pe.prepend(h('button', { class: 'btn pri', type: 'button', onclick: sair }, 'Ver resultado e certificado'));
       pe.querySelector('button').focus();

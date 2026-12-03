@@ -2,6 +2,7 @@
 import * as core from './core.js';
 import { CONFIG } from './config.js';
 import { h, plural, dataBR, ICONE, rotuloTipo, mostrar } from './dom.js';
+import { sorteioPro, garantirPro } from './pix.js';
 
 function aviso(texto) {
   document.querySelector('.toast')?.remove();
@@ -38,6 +39,11 @@ function regrasEmTexto(reg) {
 export { regrasEmTexto };
 
 export async function pintarResultado(el, reg, { dono = false } = {}) {
+  // no grátis o resultado leva a chamada do My Dev Hub; no Pro ela sai
+  reg.plano = await sorteioPro(reg) ? 'pro' : 'gratis';
+  const marca = reg.plano === 'pro' ? null : h('a', { class: 'marca-mdh', href: 'https://mydevhub.club', target: '_blank', rel: 'noopener' },
+    h('span', {}, h('b', {}, 'Precisa de um site ou sistema para o seu negócio?'), h('small', {}, 'Este sorteio é um projeto do My Dev Hub. Conheça em mydevhub.club')),
+    h('i', { 'aria-hidden': 'true' }, '→'));
   const selo = h('span', { class: 'selo-ok espera' }, 'Conferindo o sorteio…');
   const nomeArq = (reg.titulo || 'sorteio').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'sorteio';
   let link = dono ? null : location.href;
@@ -62,12 +68,10 @@ export async function pintarResultado(el, reg, { dono = false } = {}) {
   }) });
   const bPdf = h('button', { class: 'btn', type: 'button', html: `${ICONE.doc}<span>Certificado em PDF</span>`, onclick: () => ocupado(bPdf, async () => {
     if (CONFIG.pagamentoAtivo) {
-      const { conferirPasse, garantirPro } = await import('./pix.js');
-      // vale o passe do próprio sorteio (conferido na data dele) ou um passe ativo agora
-      if (!(reg.passe && await conferirPasse(reg.passe, Date.parse(reg.quando)))) {
+      if (reg.plano !== 'pro') {
         const passe = await garantirPro('certificado');
         if (!passe) return;
-        if (dono) { reg.plano = 'pro'; reg.passe = passe; link = null; }
+        if (dono) { reg.plano = 'pro'; reg.passe = passe; link = null; marca?.remove(); }
       }
     }
     const { certificadoPDF } = await import('./saida.js');
@@ -121,7 +125,7 @@ export async function pintarResultado(el, reg, { dono = false } = {}) {
     reg.hash && h('p', { class: 'mono', style: 'margin-top:10px' }, `Impressão digital da lista (SHA-256): ${reg.hash}`),
     h('p', { class: 'mono', style: 'margin-top:6px' }, `Semente: ${reg.semente} · Algoritmo v${reg.v}`)));
 
-  el.replaceChildren(h('div', { class: 'cartao', style: dono ? 'margin-top:20px' : '' }, partes));
+  el.replaceChildren(h('div', { class: 'cartao', style: dono ? 'margin-top:20px' : '' }, partes), marca);
 
   let ok = false;
   try { ok = await core.conferir(reg); } catch { ok = false; }

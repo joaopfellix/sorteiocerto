@@ -230,7 +230,6 @@ paginas.push({
 <div class="cartao" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
 <div><h2 style="font-size:20px">Faça o seu sorteio grátis</h2><p style="color:var(--muted);font-size:15px;margin-top:4px">Comentários do Instagram, nomes ou números, com resultado conferível como este.</p></div>
 <a class="btn pri" href="/">Criar um sorteio</a></div>
-<p style="color:var(--muted);font-size:14.5px;margin-top:16px;text-align:center">Quer um site ou sistema para o seu negócio? <a href="https://mydevhub.club" style="color:var(--text)">Conheça o My Dev Hub</a>.</p>
 </div></div>`,
 });
 
@@ -247,10 +246,10 @@ paginas.push({
 <p class="faixa"><strong>Lançamento:</strong> por tempo limitado, todos os recursos do Pro estão liberados sem custo. Aproveite para testar.</p>
 <div class="planos">
 <div class="plano"><h2>Grátis</h2><p class="preco">R$ 0</p><p class="para">Para o sorteio do dia a dia.</p>
-<ul>${li('Até 50 participantes por sorteio')}${li('Todas as regras: amigos marcados, repetidos, suplentes')}${li('Animação em tela cheia para gravar')}${li('Link público com conferência')}${li('Imagem do resultado para stories')}</ul>
+<ul>${li('Até 50 participantes por sorteio')}${li('Todas as regras: amigos marcados, repetidos, suplentes')}${li('Animação em tela cheia para gravar')}${li('Link público com conferência')}${li('Imagem do resultado para stories')}${li('Resultado com a chamada do My Dev Hub')}</ul>
 <a class="btn" href="/">Fazer um sorteio</a></div>
 <div class="plano dest"><h2>Pro</h2><p class="preco">R$ 14,90 <small>por 24 horas</small></p><p class="para">Para posts que bombaram.</p>
-<ul>${li('Participantes ilimitados')}${li('Certificado em PDF com código de conferência')}${li('Vale por 24 horas, para quantos sorteios quiser')}${li('Pagamento único por Pix, liberado na hora')}</ul>
+<ul>${li('Participantes ilimitados')}${li('Certificado em PDF com código de conferência')}${li('Resultado sem a chamada do My Dev Hub')}${li('Vale por 24 horas, para quantos sorteios quiser')}${li('Pagamento único por Pix, liberado na hora')}</ul>
 <a class="btn pri" href="/">Usar grátis no lançamento</a></div>
 <div class="plano"><h2>Agência</h2><p class="preco">R$ 34,90 <small>por mês</small></p><p class="para">Para social media e agências.</p>
 <ul>${li('Sorteios Pro ilimitados')}${li('Vários clientes na mesma conta')}${li('Certificados em todos os sorteios')}${li('Cancele quando quiser')}</ul>

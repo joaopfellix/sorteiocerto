@@ -334,3 +334,10 @@ main{overflow-x:hidden}
 .pix-erro{color:#c0264a;font-size:14px;min-height:0}
 .pix-erro:empty{display:none}
 @media (prefers-reduced-motion:reduce){.pix-fundo,.pix-janela,.pix-ok{animation:none}}
+.marca-mdh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);color:var(--text);text-decoration:none;box-shadow:0 8px 22px rgba(139,92,246,.08)}
+.marca-mdh span{display:grid;gap:3px}
+.marca-mdh b{font-size:15.5px}
+.marca-mdh small{color:var(--muted);font-size:13.5px}
+.marca-mdh i{font-style:normal;font-size:20px;color:var(--acc);flex:none}
+.fim .feito{color:var(--muted);font-size:13.5px;margin-top:16px}
+.fim .feito b{color:var(--text)}
