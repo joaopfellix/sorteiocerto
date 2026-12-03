@@ -243,20 +243,23 @@ paginas.push({
     descricao: 'Sorteio de Instagram grátis até 50 participantes. Plano Pro por sorteio, pago no Pix, e plano mensal para agências e social media.',
     corpo: `<section class="abre so wrap">
 <h1 style="max-width:18ch">Comece grátis. <em>Pague só se precisar.</em></h1>
-<p class="sub">A maioria dos sorteios cabe no plano grátis. Para posts grandes ou para quem faz sorteio toda semana, o Pix libera o resto na hora.</p>
+<p class="sub">Sorteios de até 50 participantes são grátis, sempre. Passou disso? Um Pix de R$ 14,90 libera tudo na hora, sem cadastro.</p>
 <div class="planos">
-<div class="plano"><h2>Grátis</h2><p class="preco">R$ 0</p><p class="para">Para o sorteio do dia a dia.</p>
-<ul>${li('Até 50 participantes por sorteio')}${li('Todas as regras: amigos marcados, repetidos, suplentes')}${li('Animação em tela cheia para gravar')}${li('Link público com conferência')}${li('Imagem do resultado para stories')}${li('Resultado com a chamada do My Dev Hub')}</ul>
+<div class="plano"><h2>Grátis</h2><p class="preco">R$ 0</p><p class="para">Para sorteios pequenos.</p>
+<ul>${li('Até 50 participantes por sorteio')}${li('Sorteio de números sempre grátis')}${li('Todas as regras: amigos marcados, repetidos, suplentes')}${li('Animação em tela cheia para gravar')}${li('Link público com conferência')}${li('Imagem do resultado para stories')}${li('O resultado mostra um pequeno anúncio do My Dev Hub')}</ul>
 <a class="btn" href="/">Fazer um sorteio</a></div>
-<div class="plano dest"><h2>Pro</h2><p class="preco">R$ 14,90 <small>por 24 horas</small></p><p class="para">Para posts que bombaram.</p>
-<ul>${li('Participantes ilimitados')}${li('Certificado em PDF com código de conferência')}${li('Resultado sem a chamada do My Dev Hub')}${li('Vale por 24 horas, para quantos sorteios quiser')}${li('Pagamento único por Pix, liberado na hora')}</ul>
-<button class="btn pri" type="button" id="comprar-pro">Liberar com Pix</button></div>
-<div class="plano"><h2>Agência</h2><p class="preco">R$ 34,90 <small>por mês</small></p><p class="para">Para social media e agências.</p>
+<div class="plano dest"><h2>Pro</h2><p class="preco">R$ 14,90 <small>por 24 horas</small></p><p class="para">Para posts com mais de 50 participantes.</p>
+<ul>${li('Participantes ilimitados')}${li('Certificado em PDF com QR Code de conferência')}${li('Resultado limpo, sem anúncio')}${li('Vale por 24 horas, para quantos sorteios quiser')}${li('Pix sem cadastro, liberado na hora')}</ul>
+<button class="btn pri" type="button" id="comprar-pro">Liberar com Pix</button><p style="color:var(--muted);font-size:13px;text-align:center;margin-top:10px">Pagamento único. Não é assinatura.</p></div>
+<div class="plano"><h2>Agência <small style="font:600 12px var(--body,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--acc);background:#ffe9f3;border-radius:99px;padding:4px 10px;vertical-align:middle;margin-left:6px">Em breve</small></h2><p class="preco">R$ 34,90 <small>por mês</small></p><p class="para">Para social media e agências. Ainda não está à venda.</p>
 <ul>${li('Sorteios Pro ilimitados')}${li('Vários clientes na mesma conta')}${li('Certificados em todos os sorteios')}${li('Cancele quando quiser')}</ul>
 <span class="btn" aria-disabled="true" style="opacity:.6;pointer-events:none">Em breve</span></div>
 </div></section>
 <section class="sec wrap"><h2>Dúvidas sobre os planos</h2>${faqHtml([
   ['Preciso de cartão de crédito?', 'Não. O pagamento é por Pix e a liberação acontece em segundos, sem assinatura escondida no plano Pro.'],
+  ['Como funciona o Pro?', 'Você paga R$ 14,90 por Pix aqui mesmo na página, sem criar conta. Assim que o pagamento é aprovado, tudo fica liberado por 24 horas e você pode fazer quantos sorteios quiser nesse período.'],
+  ['E se eu fechar a página depois de pagar?', 'O acesso fica guardado no navegador onde você pagou. É só voltar ao site no mesmo aparelho e navegador dentro das 24 horas.'],
+  ['O que conta como participante?', 'Cada pessoa diferente que vale para o sorteio depois de aplicadas as regras. Quem comentou várias vezes conta como uma pessoa só.'],
   ['O plano grátis tem prazo?', 'Não. Sorteios de até 50 participantes continuam grátis.'],
   ['Posso pedir reembolso?', 'Sim. Compras online têm 7 dias de arrependimento. É só pedir pelo contato do site.'],
 ])}</section>`,
