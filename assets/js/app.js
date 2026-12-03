@@ -62,6 +62,33 @@ Henrique Prado`;
 
 const est = { ganhadores: 1, suplentes: 0, mencoes: 0, umaPorPessoa: true };
 
+const AJUDA = {
+  Ganhadores: 'Quantas pessoas vão ganhar o prêmio.',
+  Suplentes: 'São os reservas. Se um ganhador não responder ou não cumprir as regras, o prêmio passa para o primeiro suplente, depois para o segundo, e assim por diante.',
+  'Amigos marcados (mínimo)': 'Quantos amigos a pessoa precisa marcar com @ no comentário para participar. Com 0, qualquer comentário vale.',
+  'Contas fora do sorteio': 'Perfis que não podem ganhar, como o da própria loja e o de parceiros. Separe por vírgula.',
+  'Palavra obrigatória (opcional)': 'Só participam os comentários que tiverem essa palavra. Deixe vazio para aceitar todos.',
+  uma: 'Ligado, quem comentou várias vezes entra uma vez só. Desligado, cada comentário é uma chance a mais.',
+  repetidos: 'Ligado, um nome que aparece mais de uma vez na lista entra uma vez só. Desligado, cada repetição é uma chance a mais.',
+};
+
+// O "i" de informação: abre no toque ou no clique, e também ao passar o mouse.
+function info(chave, nome = chave) {
+  const texto = AJUDA[chave];
+  if (!texto) return null;
+  const caixa = h('span', { class: 'inf' });
+  const botao = h('button', { type: 'button', 'aria-label': `O que é: ${nome}`, 'aria-expanded': 'false', onclick: (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const abrir = !caixa.classList.contains('on');
+    document.querySelectorAll('.inf.on').forEach((x) => { x.classList.remove('on'); x.firstChild.setAttribute('aria-expanded', 'false'); });
+    caixa.classList.toggle('on', abrir); botao.setAttribute('aria-expanded', String(abrir));
+  } }, 'i');
+  caixa.append(botao, h('span', { class: 'bal', role: 'tooltip' }, texto));
+  return caixa;
+}
+document.addEventListener('click', () => document.querySelectorAll('.inf.on').forEach((x) => { x.classList.remove('on'); x.firstChild.setAttribute('aria-expanded', 'false'); }));
+const comInfo = (rotulo) => [rotulo, info(rotulo)];
+
 function contador(rotulo, chave, min, max) {
   const inp = h('input', { type: 'number', inputmode: 'numeric', min, max, value: est[chave], 'aria-label': rotulo });
   const ajusta = (v) => {
@@ -71,7 +98,7 @@ function contador(rotulo, chave, min, max) {
   };
   inp.addEventListener('change', () => ajusta(parseInt(inp.value, 10)));
   return h('div', { class: 'campo' },
-    h('span', {}, rotulo),
+    h('span', {}, comInfo(rotulo)),
     h('div', { class: 'cont' },
       h('button', { type: 'button', 'aria-label': `Diminuir ${rotulo}`, onclick: () => ajusta(est[chave] - 1) }, '−'),
       inp,
@@ -80,7 +107,7 @@ function contador(rotulo, chave, min, max) {
 
 function campoTexto(rotulo, id, placeholder, classe = '') {
   return h('div', { class: `campo ${classe}` },
-    h('label', { for: id }, rotulo),
+    h('span', {}, h('label', { for: id }, rotulo), info(rotulo)),
     h('input', { type: 'text', id, placeholder, autocomplete: 'off', oninput: atualizar }));
 }
 
@@ -140,13 +167,13 @@ function montar() {
       regras.push(contador('Amigos marcados (mínimo)', 'mencoes', 0, 10));
       regras.push(h('label', { class: 'liga campo larga' },
         h('input', { type: 'checkbox', id: 'uma', checked: true, onchange: (e) => { est.umaPorPessoa = e.target.checked; atualizar(); } }),
-        'Cada pessoa participa uma vez, mesmo comentando várias'));
+        h('span', {}, 'Cada pessoa participa uma vez, mesmo comentando várias'), info('uma', 'uma participação por pessoa')));
       regras.push(campoTexto('Contas fora do sorteio', 'excluir', '@sualoja, @parceiro', 'dupla'));
       regras.push(campoTexto('Palavra obrigatória (opcional)', 'palavra', 'ex.: quero'));
     } else {
       regras.push(h('label', { class: 'liga campo' },
         h('input', { type: 'checkbox', id: 'uma', checked: true, onchange: (e) => { est.umaPorPessoa = e.target.checked; atualizar(); } }),
-        'Remover nomes repetidos'));
+        h('span', {}, 'Remover nomes repetidos'), info('repetidos', 'remover nomes repetidos')));
     }
     partes.push(passo(2, 'Regras', 'Ajuste como quiser', h('div', { class: 'regras' }, regras)));
   }
