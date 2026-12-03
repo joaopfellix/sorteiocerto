@@ -340,7 +340,7 @@ main{overflow-x:hidden}
 .marca-mdh small{color:var(--muted);font-size:13.5px}
 .marca-mdh i{font-style:normal;font-size:20px;color:var(--acc);flex:none}
 .fim .feito{color:var(--muted);font-size:13.5px;margin-top:16px}
-.fim .feito b{color:var(--text)}
+.fim .feito a{color:var(--text);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 2px}
 .campo>span{display:flex;align-items:center;gap:7px}
 .liga>span:first-of-type{flex:1}
 .campo{position:relative}
