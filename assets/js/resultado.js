@@ -5,9 +5,17 @@ import { h, $ } from './dom.js';
 import { pintarResultado } from './resultado-ui.js';
 
 const el = $('#resultado');
+let exemplo = false;
 
 async function abrir() {
-  const id = new URLSearchParams(location.search).get('id');
+  const busca = new URLSearchParams(location.search);
+  const id = busca.get('id');
+  if (busca.has('exemplo')) {
+    const r = await fetch('/assets/exemplo.json');
+    if (!r.ok) throw new Error('não encontrado');
+    exemplo = true;
+    return r.json();
+  }
   const pacote = location.hash.match(/d=([\w-]+)/)?.[1];
   if (id && CONFIG.api) {
     const r = await fetch(`${CONFIG.api}/ver?id=${encodeURIComponent(id)}`);
@@ -22,6 +30,9 @@ try {
   const reg = await abrir();
   document.title = `${reg.titulo || 'Resultado do sorteio'} | Sorteio Certo`;
   await pintarResultado(el, reg);
+  if (exemplo) el.prepend(h('div', { class: 'aviso-exemplo' },
+    h('span', {}, h('b', {}, 'Este é um resultado de exemplo.'), ' Os nomes são fictícios. É esta página que você compartilha depois do seu sorteio.'),
+    h('a', { class: 'btn pri', href: '/#ferramenta' }, 'Fazer meu sorteio')));
   $('#chamada').hidden = false;
 } catch {
   el.replaceChildren(h('div', { class: 'cartao' },
