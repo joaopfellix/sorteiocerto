@@ -3,7 +3,6 @@ export const CONFIG = {
   site: 'https://sorteiocerto.com',
   // Endereço das funções do servidor (Supabase). Vazio = o link do resultado carrega os dados nele mesmo.
   api: '',
-  // Enquanto o Pix não estiver ligado, tudo fica liberado como oferta de lançamento.
   // Endereço do servidor do Pix (função sorteio-pix). Para ligar a cobrança, troque pagamentoAtivo para true.
   apiPix: 'https://rfmksbtnzhrekngezpjj.supabase.co/functions/v1/sorteio-pix',
   pagamentoAtivo: true,
