@@ -126,6 +126,7 @@ export async function imagemStories(reg) {
   x.fillStyle = CINZA; x.font = '500 26px Inter';
   x.fillText(`Código de conferência: ${(reg.hash || reg.semente).slice(0, 16)}`, M, A - 310);
   x.fillStyle = TEXTO; x.font = '700 40px Bricolage'; x.fillText('sorteiocerto.com', M, A - 250);
+  if (reg.plano !== 'pro') { x.fillStyle = CINZA; x.font = '500 26px Inter'; x.fillText('Sites e sistemas para o seu negócio: mydevhub.club', M, A - 204); }
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
 
