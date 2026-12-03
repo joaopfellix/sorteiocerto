@@ -192,9 +192,11 @@ function lerEstado() {
   if (modo === 'numeros') {
     const min = parseInt($('#min').value, 10), max = parseInt($('#max').value, 10);
     const repetir = $('#repetir').checked;
-    const ok = Number.isSafeInteger(min) && Number.isSafeInteger(max) && max > min;
+    const ordem = Number.isSafeInteger(min) && Number.isSafeInteger(max) && max > min;
+    const grande = ordem && max - min + 1 > core.INTERVALO_MAX;
+    const ok = ordem && !grande;
     const tamanho = ok ? max - min + 1 : 0;
-    return { titulo, min, max, repetir, ok, tamanho, qtd: repetir ? est.ganhadores : Math.min(est.ganhadores, tamanho) };
+    return { titulo, min, max, repetir, ok, grande, tamanho, qtd: repetir ? est.ganhadores : Math.min(est.ganhadores, tamanho) };
   }
   if (modo === 'nomes') {
     const nomes = core.lerNomes(area.value, est.umaPorPessoa);
@@ -216,7 +218,7 @@ function atualizar() {
     botao.disabled = !s.ok;
     resumo.replaceChildren(s.ok
       ? h('span', {}, h('b', {}, plural(s.qtd, 'número', 'números')), ` entre ${s.min.toLocaleString('pt-BR')} e ${s.max.toLocaleString('pt-BR')}`)
-      : 'O número final precisa ser maior que o inicial.');
+      : s.grande ? 'Esse intervalo é grande demais. Use números menores.' : 'O número final precisa ser maior que o inicial.');
     return;
   }
   const temTexto = area.value.trim().length > 0;

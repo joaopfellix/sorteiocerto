@@ -18,6 +18,9 @@ export function novaSemente() {
 }
 
 // Impressão digital da lista: muda se alguém trocar, tirar ou reordenar um participante.
+// Maior intervalo que o gerador cobre sem viés (48 bits por sorteio).
+export const INTERVALO_MAX = 2 ** 48;
+
 export function hashLista(chaves) {
   return sha256(chaves.join('\n'));
 }
@@ -27,8 +30,8 @@ export function hashLista(chaves) {
 export function criarGerador(semente) {
   let contador = 0;
   return async function inteiro(n) {
-    if (!Number.isInteger(n) || n < 1) throw new Error('intervalo inválido');
     const total = 2 ** 48;
+    if (!Number.isInteger(n) || n < 1 || n > total) throw new Error('intervalo inválido');
     const limite = total - (total % n);
     for (;;) {
       const h = await sha256(`${semente}:${contador++}`);
@@ -91,6 +94,7 @@ const RUIDO = [
 
 const ehRuido = (l) => RUIDO.some((r) => r.test(l));
 const limparUsuario = (u) => u.replace(/^@/, '').toLowerCase();
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export function contarMencoes(texto, dono = '') {
   const achados = texto.match(/@[A-Za-z0-9._]{1,30}/g) || [];
@@ -135,7 +139,9 @@ export function lerComentarios(bruto) {
   for (const l of linhas) {
     const csv = l.replace(/^"|"$/g, '');
     let m;
-    if ((m = csv.match(USUARIO))) {
+    if (/^(https?:\/\/|www\.)/i.test(csv)) {
+      ignoradas.push(l);
+    } else if ((m = csv.match(USUARIO))) {
       entradas.push({ usuario: limparUsuario(m[1]), texto: '' });
     } else if ((m = csv.match(/^@([A-Za-z0-9._]{1,30})[\s:;,|-]+(.*)$/))) {
       entradas.push({ usuario: limparUsuario(m[1]), texto: m[2].trim() });
@@ -153,14 +159,14 @@ export function lerComentarios(bruto) {
 export function aplicarRegras(entradas, regras = {}) {
   const { umaPorPessoa = true, minMencoes = 0, excluir = [], palavra = '' } = regras;
   const fora = new Set(excluir.map(limparUsuario).filter(Boolean));
-  const termo = palavra.trim().toLowerCase();
+  const termo = semAcento(palavra.trim());
   const vistos = new Set();
   const validas = [];
   const motivo = { excluidas: 0, semMencoes: 0, semPalavra: 0, repetidas: 0 };
   for (const e of entradas) {
     if (fora.has(e.usuario)) { motivo.excluidas++; continue; }
     if (minMencoes > 0 && contarMencoes(e.texto, e.usuario) < minMencoes) { motivo.semMencoes++; continue; }
-    if (termo && !e.texto.toLowerCase().includes(termo)) { motivo.semPalavra++; continue; }
+    if (termo && !semAcento(e.texto).includes(termo)) { motivo.semPalavra++; continue; }
     if (umaPorPessoa && vistos.has(e.usuario)) { motivo.repetidas++; continue; }
     vistos.add(e.usuario);
     validas.push(e);
@@ -169,7 +175,7 @@ export function aplicarRegras(entradas, regras = {}) {
 }
 
 export function lerNomes(bruto, removerRepetidos = true) {
-  const partes = bruto.replace(/\r/g, '').split(/\n|;|,(?!\s*\d)/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const partes = bruto.replace(/\r/g, '').split(/\n|;|,(?!\s*\d)/).map((s) => s.trim().replace(/^(?:[-–—•*·]+|\d{1,4}[.)])\s+/, '').replace(/\s+/g, ' ')).filter(Boolean);
   if (!removerRepetidos) return partes;
   const vistos = new Set();
   return partes.filter((p) => {
