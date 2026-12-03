@@ -1,6 +1,7 @@
 // Pagamento por Pix dentro do site: mostra o QR e o código, espera a confirmação e guarda o passe Pro.
 // O passe é assinado pelo servidor (ECDSA P-256); aqui só conferimos a assinatura com a chave pública.
 import { CONFIG } from './config.js';
+import { contar } from './contar.js';
 import { h, ICONE } from './dom.js';
 
 const GUARDA = 'sc_passe';
@@ -55,6 +56,7 @@ const MOTIVOS = {
 
 // Abre a janela de pagamento. Resolve com o passe (texto) quando o Pix é aprovado, ou null se a pessoa fechar.
 export function pedirPro(motivo = 'planos') {
+  contar('oferta', { motivo });
   return new Promise((resolver) => {
     let vivo = true, relogio = null;
     const corpo = h('div', { class: 'pix-corpo' });

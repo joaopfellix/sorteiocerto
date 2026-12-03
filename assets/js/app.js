@@ -1,6 +1,7 @@
 // Tela do sorteador. O modo vem de <body data-modo="instagram|nomes|numeros">.
 import * as core from './core.js';
 import { CONFIG } from './config.js';
+import { contar, faixa } from './contar.js';
 import { h, $, plural, ICONE, mostrar } from './dom.js';
 import { tocarPalco } from './palco.js';
 import { pintarResultado } from './resultado-ui.js';
@@ -295,6 +296,7 @@ async function sortearAgora() {
     }
   }
 
+  contar('sorteio', { tipo: modo, faixa: faixa(reg.pessoas || 0), plano: reg.plano });
   const amostra = modo === 'numeros' ? null : s.chaves.map((c) => mostrar(reg, c));
   await tocarPalco(reg, amostra);
   botao.disabled = false;
