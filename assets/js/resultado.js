@@ -10,7 +10,7 @@ async function abrir() {
   const id = new URLSearchParams(location.search).get('id');
   const pacote = location.hash.match(/d=([\w-]+)/)?.[1];
   if (id && CONFIG.api) {
-    const r = await fetch(`${CONFIG.api}/sorteio-ver?id=${encodeURIComponent(id)}`);
+    const r = await fetch(`${CONFIG.api}/ver?id=${encodeURIComponent(id)}`);
     if (!r.ok) throw new Error('não encontrado');
     return r.json();
   }

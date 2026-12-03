@@ -14,7 +14,7 @@ function aviso(texto) {
 export async function gerarLink(reg) {
   if (CONFIG.api) {
     try {
-      const r = await fetch(`${CONFIG.api}/sorteio-salvar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(reg) });
+      const r = await fetch(`${CONFIG.api}/salvar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(reg) });
       if (r.ok) return `${location.origin}/resultado/?id=${(await r.json()).id}`;
     } catch { /* cai no link completo */ }
   }
