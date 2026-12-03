@@ -178,7 +178,7 @@ export function pedirPro(motivo = 'planos') {
       h('span', { class: 'pix-tag' }, 'Sorteio Certo Pro'),
       h('h2', {}, `Libere tudo por R$ ${CONFIG.precoPro}`),
       h('p', { class: 'pix-sub' }, MOTIVOS[motivo] || MOTIVOS.planos),
-      h('ul', { class: 'pix-lista' }, li('Participantes ilimitados'), li('Resultado só com a sua marca, sem a chamada do My Dev Hub'), li('Certificado em PDF com QR de conferência'), li('Vale por 24 horas, para quantos sorteios quiser'), li('Pix sem cadastro, liberado na hora')),
+      h('ul', { class: 'pix-lista' }, li('Participantes ilimitados'), li('Resultado limpo, sem anúncio'), li('Certificado em PDF com QR de conferência'), li('Vale por 24 horas, para quantos sorteios quiser'), li('Pix sem cadastro, liberado na hora')),
       h('button', { class: 'btn pri', type: 'button', onclick: () => (pend && Date.now() - pend.t < 25 * 60000 ? mostrarPix(pend.id, pend.pix) : criar()) }, 'Pagar com Pix'),
       h('p', { class: 'pix-nota' }, 'Pagamento único. Não é assinatura.'));
     corpo.querySelector('button').focus();
