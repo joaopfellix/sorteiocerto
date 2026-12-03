@@ -79,6 +79,7 @@ const auditavel = `<section class="sec wrap"><h2>Um sorteio que qualquer pessoa 
 <p>Em todo sorteio alguém pergunta se foi combinado. No Sorteio Certo a resposta vem pronta: cada resultado ganha uma <strong>página pública</strong> com a lista de participantes, as regras e um código de conferência.</p>
 <p>Quem abre essa página vê o sorteio ser <strong>refeito na hora</strong>, no próprio celular. Se alguém trocar um nome ou mexer na lista depois, a conferência falha e a página avisa.</p>
 <p>O participante também pode digitar o próprio @ e ver se entrou no sorteio. Menos mensagem de “eu participei?” para você responder.</p>
+<p class="ver-ex"><a class="btn" href="/resultado/?exemplo" target="_blank" rel="noopener">Ver um exemplo de resultado <span aria-hidden="true">→</span></a><small>O link da sua página aparece assim que o sorteio termina.</small></p>
 </div>
 <aside class="prova"><dl>
 <div><dt>Lista travada</dt><dd>A lista de participantes recebe uma impressão digital (SHA-256). Mudou um nome, mudou a impressão.</dd></div>

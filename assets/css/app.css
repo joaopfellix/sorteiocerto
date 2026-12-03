@@ -355,3 +355,12 @@ main{overflow-x:hidden}
 .inf.on .bal,.inf>button:focus-visible+.bal{opacity:1;visibility:visible;transform:none}
 @media (hover:hover){.inf:hover .bal{opacity:1;visibility:visible;transform:none}}
 .liga .inf .bal{top:calc(100% + 6px);left:auto;right:0}
+
+/* exemplo de resultado */
+.ver-ex{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:22px}
+.ver-ex .btn{border-color:#f8408f;color:#d6247a;font-weight:700}
+.ver-ex .btn:hover{background:#fff0f7}
+.ver-ex small{color:var(--muted);font-size:14px}
+.aviso-exemplo{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff7e6;border:1px solid #ffd38a;border-radius:16px;padding:14px 18px;margin-bottom:18px;color:#5a3b00;font-size:15px;line-height:1.5}
+.aviso-exemplo span{flex:1 1 260px}
+@media (max-width:560px){.ver-ex .btn{width:100%}.aviso-exemplo .btn{width:100%}}
