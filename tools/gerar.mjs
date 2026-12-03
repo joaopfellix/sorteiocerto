@@ -35,7 +35,7 @@ ${indexar ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-co
 <meta property="og:title" content="${titulo}">
 <meta property="og:description" content="${descricao}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/assets/img/og.png">
+<meta property="og:image" content="${SITE}/assets/img/og-2.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico" sizes="any">
@@ -112,7 +112,7 @@ const paginas = [];
     ['Posso gravar o sorteio para postar nos stories?', 'Pode. A animação abre em tela cheia no formato dos stories. Grave a tela do celular durante o sorteio ou baixe a imagem pronta do resultado.'],
     ['Posso usar para rifa ou sorteio pago?', 'Não. A ferramenta é para sorteios gratuitos para o participante. Rifas e sorteios com pagamento dependem de autorização do governo e não são permitidos aqui.'],
   ];
-  const desc = 'Sorteie comentários do Instagram grátis e sem senha. Exija amigos marcados, remova repetidos, defina ganhadores e suplentes e compartilhe um resultado que qualquer pessoa confere.';
+  const desc = 'Sorteie comentários do Instagram sem senha e sem cadastro. Grátis até 50 participantes. Defina ganhadores e suplentes e compartilhe um resultado que qualquer pessoa confere.';
   paginas.push({
     caminho: '/', modo: 'instagram',
     titulo: 'Sorteio Instagram grátis: sortear comentários online | Sorteio Certo',
@@ -162,7 +162,7 @@ ${outros('/')}`,
     ['Serve para amigo secreto, sala de aula e equipe?', 'Serve para qualquer lista: alunos para apresentar trabalho, quem paga a conta, ordem de apresentação, brindes em evento ou ganhador de promoção.'],
     ['O sorteio é realmente aleatório?', 'Sim. A semente vem do gerador seguro do navegador e o resultado pode ser refeito e conferido por qualquer pessoa pela página pública.'],
   ];
-  const desc = 'Sorteador de nomes online e grátis. Cole a lista, escolha quantos nomes sortear, veja a animação e compartilhe um resultado que qualquer pessoa pode conferir.';
+  const desc = 'Sorteador de nomes online, grátis até 50 nomes. Cole a lista, escolha quantos nomes sortear, veja a animação e compartilhe um resultado que qualquer pessoa pode conferir.';
   paginas.push({
     caminho: '/sorteador-de-nomes/', modo: 'nomes',
     titulo: 'Sorteador de nomes online grátis | Sorteio Certo',
