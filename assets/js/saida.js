@@ -33,6 +33,14 @@ function caber(ctx, texto, largura, tamanho, minimo, fonte) {
   return t + 2;
 }
 
+// Corta com reticências o texto que não cabe na largura, na fonte já definida no contexto.
+function encurtar(ctx, texto, largura) {
+  if (ctx.measureText(texto).width <= largura) return texto;
+  const letras = Array.from(texto);
+  while (letras.length > 1 && ctx.measureText(`${letras.join('')}…`).width > largura) letras.pop();
+  return `${letras.join('').trimEnd()}…`;
+}
+
 function arredondado(ctx, x, y, w, a, r) {
   ctx.beginPath();
   if (ctx.roundRect) { ctx.roundRect(x, y, w, a, r); return; }
@@ -93,7 +101,7 @@ export async function imagemStories(reg) {
     x.fillStyle = '#ffffff'; arredondado(x, M, y - 30, L - 2 * M, t + 110 + (com0 ? 190 : 0), 40); x.fill();
     x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
     y += 30; x.font = `800 ${t}px Bricolage`;
-    x.fillStyle = TEXTO; x.fillText(nomes[0], M + 50, y + t * 0.8);
+    x.fillStyle = TEXTO; x.fillText(encurtar(x, nomes[0], L - 2 * M - 100), M + 50, y + t * 0.8);
     y += t + 50;
     const com = reg.comentarios?.[reg.ganhadores[0]];
     if (com) {
@@ -111,7 +119,7 @@ export async function imagemStories(reg) {
       x.fillText(i + 1, M + 56, y + (alt - 18) / 2 + 2);
       x.textAlign = 'left'; x.fillStyle = TEXTO;
       caber(x, n, L - 2 * M - 140, nomes.length > 5 ? 44 : 54, 26, '700 %px Bricolage');
-      x.fillText(n, M + 108, y + (alt - 18) / 2 + 2);
+      x.fillText(encurtar(x, n, L - 2 * M - 140), M + 108, y + (alt - 18) / 2 + 2);
       x.textBaseline = 'alphabetic';
       y += alt;
     });
@@ -173,20 +181,34 @@ export async function certificadoPDF(reg, link) {
   linha('Regras', regrasEmTexto(reg).join('; '));
   y += 4;
 
+  // Lista todos os sorteados. Com muitos, usa duas colunas e abre páginas novas quando precisa.
+  const FIM = 228;
   const bloco = (rotulo, itens, destaque) => {
-    d.setFont('helvetica', 'bold'); d.setFontSize(10); d.setTextColor(...cinza); d.text(rotulo.toUpperCase(), M, y, { charSpace: 0.4 }); y += destaque ? 11 : 7;
-    itens.forEach((g, i) => {
-      if (y > 232) return;
-      const alt = destaque ? 12 : 8.5;
-      if (destaque) { d.setFillColor(255, 244, 214); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
-      d.setFont('helvetica', 'bold'); d.setFontSize(destaque ? 14 : 11.5); d.setTextColor(...preto);
-      d.text(`${i + 1}.  ${limpo(mostrar(reg, g))}`, M + 4, y);
+    const grande = destaque && itens.length <= 12;
+    const colunas = itens.length > 12 ? 2 : 1;
+    const larg = (L - 2 * M) / colunas;
+    const alt = grande ? 12 : 8.5;
+    const titulo = (texto) => { d.setFont('helvetica', 'bold'); d.setFontSize(10); d.setTextColor(...cinza); d.text(texto.toUpperCase(), M, y, { charSpace: 0.4 }); y += grande ? 11 : 7; };
+    if (y + alt > FIM) { d.addPage(); y = 24; }
+    titulo(rotulo);
+    for (let i = 0; i < itens.length; i += colunas) {
+      if (y > FIM) { d.addPage(); y = 24; titulo(`${rotulo} (continuação)`); }
+      for (let c = 0; c < colunas && i + c < itens.length; c++) {
+        const x0 = M + c * larg;
+        if (grande) { d.setFillColor(255, 244, 214); d.roundedRect(M, y - 7.6, L - 2 * M, alt, 2, 2, 'F'); }
+        d.setFont('helvetica', 'bold'); d.setFontSize(grande ? 14 : 11.5); d.setTextColor(...preto);
+        const texto = `${i + c + 1}.  ${limpo(mostrar(reg, itens[i + c]))}`;
+        let cabe = texto;
+        while (cabe.length > 6 && d.getTextWidth(cabe === texto ? cabe : `${cabe}...`) > larg - 8) cabe = cabe.slice(0, -1);
+        d.text(cabe === texto ? texto : `${cabe}...`, x0 + 4, y);
+      }
       y += alt + 1.6;
-    });
+    }
     y += 5;
   };
-  bloco(reg.tipo === 'numeros' ? 'Números sorteados' : (reg.ganhadores.length > 1 ? 'Ganhadores' : 'Ganhador(a)'), reg.ganhadores.slice(0, 12), true);
-  if (reg.suplentes?.length) bloco('Suplentes, na ordem de chamada', reg.suplentes.slice(0, 8), false);
+  bloco(reg.tipo === 'numeros' ? 'Números sorteados' : (reg.ganhadores.length > 1 ? 'Ganhadores' : 'Ganhador(a)'), reg.ganhadores, true);
+  if (reg.suplentes?.length) bloco('Suplentes, na ordem de chamada', reg.suplentes, false);
+  if (y > 236) d.addPage();
 
   // conferência
   const yb = 240;

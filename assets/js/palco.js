@@ -220,9 +220,10 @@ export function tocarPalco(reg, amostra) {
       pular.remove();
       luzes.classList.add('on');
       const muitos = reg.ganhadores.length > 5;
+      meio.classList.add('rola');
       meio.replaceChildren(h('div', { class: `fim${muitos ? ' muitos' : ''}` },
         h('span', { class: 'rev' }, h('span', { class: 'qual' }, reg.tipo === 'numeros' ? 'Resultado' : (reg.ganhadores.length > 1 ? 'Ganhadores' : 'Ganhador(a)'))),
-        h('ol', {}, reg.ganhadores.slice(0, 10).map((g, i) => h('li', {}, h('i', {}, i + 1), mostrar(reg, g)))),
+        h('ol', {}, reg.ganhadores.slice(0, 10).map((g, i) => h('li', {}, h('i', {}, i + 1), h('span', {}, mostrar(reg, g))))),
         reg.ganhadores.length > 10 && h('p', { class: 'sups' }, `e mais ${reg.ganhadores.length - 10} no resultado completo`),
         reg.suplentes?.length ? h('p', { class: 'sups' }, `Suplentes: ${reg.suplentes.map((x) => mostrar(reg, x)).join(', ')}`) : null,
         reg.plano !== 'pro' && h('a', { class: 'feito', href: 'https://mydevhub.club', target: '_blank', rel: 'noopener' }, h('span', {}, h('small', {}, 'Precisa de um site ou sistema?'), h('b', {}, 'mydevhub.club')), h('i', { 'aria-hidden': 'true' }, '→'))));

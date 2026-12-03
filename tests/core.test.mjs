@@ -110,3 +110,17 @@ test('conferência aceita registro verdadeiro e recusa adulterado', async () => 
   assert.equal(await c.conferir(num), true);
   assert.equal(await c.conferir({ ...num, ganhadores: [1, 2, 3] }), false);
 });
+
+test('revisão: casos de borda', async () => {
+  // intervalo maior que o gerador cobre dá erro em vez de travar
+  await assert.rejects(c.sortearNumeros(1, 9007199254740000, 2, 's'));
+  // endereço de site colado não vira participante
+  const l = c.lerComentarios('@ana quero\nhttps://instagram.com/p/xyz\nwww.site.com');
+  assert.deepEqual(l.entradas.map((e) => e.usuario), ['ana']);
+  assert.equal(l.ignoradas.length, 2);
+  // palavra obrigatória não diferencia acento nem maiúscula
+  const r = c.aplicarRegras([{ usuario: 'a', texto: 'EU QUÉRO' }, { usuario: 'b', texto: 'nada' }], { palavra: 'quero' });
+  assert.deepEqual(r.validas.map((e) => e.usuario), ['a']);
+  // marcadores de lista colada somem dos nomes
+  assert.deepEqual(c.lerNomes('1. João\n- Maria\n• Pedro\n2) Ana\nJean-Luc\n3 Irmãos'), ['João', 'Maria', 'Pedro', 'Ana', 'Jean-Luc', '3 Irmãos']);
+});
