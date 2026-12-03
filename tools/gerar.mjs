@@ -102,7 +102,7 @@ const paginas = [];
 // ---------- início: comentários do Instagram ----------
 {
   const faq = [
-    ['O sorteio de comentários do Instagram é grátis?', 'Sim. Você cola os comentários, define as regras e sorteia sem pagar e sem criar conta. O resultado sai com link público para compartilhar.'],
+    ['O sorteio de comentários do Instagram é grátis?', 'Sim, para sorteios de até 50 participantes: você cola os comentários, define as regras e sorteia sem pagar e sem criar conta. Se o post tiver mais de 50 participantes, um Pix de R$ 14,90 libera participantes ilimitados por 24 horas. Não é assinatura.'],
     ['Preciso informar a senha do meu Instagram?', 'Não. O Sorteio Certo nunca pede a senha do Instagram. Você copia os comentários do seu post e cola aqui. A conexão oficial com o Instagram, pelo login da própria Meta, está a caminho para contas comerciais e de criador.'],
     ['Como copiar os comentários de um post?', 'Abra o post no instagram.com pelo computador, carregue todos os comentários, selecione do primeiro ao último, copie e cole na caixa. O sorteador reconhece o formato e mostra quantos comentários e pessoas encontrou para você conferir.'],
     ['Dá para exigir que a pessoa marque amigos?', 'Sim. Escolha o mínimo de amigos marcados e só entram no sorteio os comentários que tiverem essa quantidade de @ diferentes.'],
@@ -121,8 +121,8 @@ const paginas = [];
     scripts: '<script type="module" src="/assets/js/app.js"></script>',
     corpo: `<section class="abre wrap"><div>
 <h1>Sorteio de Instagram que <em>ninguém contesta</em></h1>
-<p class="sub">Cole os comentários do post, escolha as regras e sorteie. O resultado sai com link público e conferência automática, pronto para postar nos stories.</p>
-<ul class="selos"><li>${CHECK}Grátis, sem cadastro</li><li>${CHECK}Sem pedir sua senha</li><li>${CHECK}Resultado auditável</li></ul>
+<p class="sub">Cole os comentários do post, escolha as regras e sorteie. O resultado sai com link público e conferência automática, pronto para postar nos stories. Sem cadastro.</p>
+<ul class="selos"><li>${CHECK}Grátis até 50 participantes</li><li>${CHECK}Sem pedir sua senha</li><li>${CHECK}Resultado auditável</li></ul>
 ${cta('Fazer sorteio grátis')}
 </div>${arte('@mari.confeitaria', 'Ganhadora')}</section>
 <div class="wrap" id="ferramenta"><noscript><p class="aviso alerta">Ative o JavaScript do navegador para usar o sorteador.</p></noscript></div>
@@ -172,7 +172,7 @@ ${outros('/')}`,
     corpo: `<section class="abre wrap"><div>
 <h1>Sorteador de nomes <em>rápido e justo</em></h1>
 <p class="sub">Cole a lista, escolha quantos nomes quer sortear e pronto. Sem cadastro, com resultado que dá para compartilhar e conferir.</p>
-<ul class="selos"><li>${CHECK}Grátis</li><li>${CHECK}Até 100 nomes por sorteio</li><li>${CHECK}Com suplentes</li></ul>
+<ul class="selos"><li>${CHECK}Grátis até 50 nomes</li><li>${CHECK}Até 100 ganhadores</li><li>${CHECK}Com suplentes</li></ul>
 ${cta('Sortear nomes agora')}
 </div>${arte('Camila Duarte', 'Nome sorteado')}</section>
 <div class="wrap" id="ferramenta"><noscript><p class="aviso alerta">Ative o JavaScript do navegador para usar o sorteador.</p></noscript></div>
@@ -245,8 +245,8 @@ paginas.push({
     scripts: '<script type="module" src="/assets/js/planos.js"></script>',
     descricao: 'Sorteio de Instagram grátis até 50 participantes. Plano Pro por sorteio, pago no Pix, e plano mensal para agências e social media.',
     corpo: `<section class="abre so wrap">
-<h1 style="max-width:18ch">Comece grátis. <em>Pague só se precisar.</em></h1>
-<p class="sub">Sorteios de até 50 participantes são grátis, sempre. Passou disso? Um Pix de R$ 14,90 libera tudo na hora, sem cadastro.</p>
+<h1 style="max-width:18ch">Grátis até 50 participantes. <em>Acima disso, R$ 14,90.</em></h1>
+<p class="sub">Sorteio com até 50 participantes não custa nada, sempre. Tem mais de 50? Um Pix de R$ 14,90 libera participantes ilimitados por 24 horas, sem cadastro e sem assinatura.</p>
 <div class="planos">
 <div class="plano"><h2>Grátis</h2><p class="preco">R$ 0</p><p class="para">Para sorteios pequenos.</p>
 <ul>${li('Até 50 participantes por sorteio')}${li('Sorteio de números sempre grátis')}${li('Todas as regras: amigos marcados, repetidos, suplentes')}${li('Animação em tela cheia para gravar')}${li('Link público com conferência')}${li('Imagem do resultado para stories')}${li('O resultado mostra um pequeno anúncio do My Dev Hub')}</ul>
