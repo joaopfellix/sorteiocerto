@@ -156,8 +156,9 @@ export async function certificadoPDF(reg, link) {
   const titulo = d.splitTextToSize(limpo(reg.titulo) || rotuloTipo(reg.tipo), L - 2 * M).slice(0, 2);
   d.text(titulo, M, y); y += titulo.length * 9 + 2;
   d.setFont('helvetica', 'normal'); d.setFontSize(11); d.setTextColor(...cinza);
-  d.text(`${rotuloTipo(reg.tipo)}, realizado em ${dataBR(reg.quando)} (horário do dispositivo do organizador).`, M, y);
-  y += 12;
+  const sub = d.splitTextToSize(`${rotuloTipo(reg.tipo)}, realizado em ${dataBR(reg.quando)} (horário do dispositivo do organizador).`, L - 2 * M);
+  d.text(sub, M, y);
+  y += 12 + (sub.length - 1) * 5;
 
   const linha = (rotulo, valor) => {
     d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(...cinza); d.text(rotulo.toUpperCase(), M, y, { charSpace: 0.3 });
@@ -206,6 +207,12 @@ export async function certificadoPDF(reg, link) {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d.rect(L - M - 4 - lado + c * px, yb + 4 + r * px, px + 0.02, px + 0.02, 'F');
   }
   d.setFont('helvetica', 'normal'); d.setFontSize(8.5); d.setTextColor(...cinza);
-  d.text('Documento gerado em sorteiocerto.com. O Sorteio Certo não tem vínculo com o Instagram nem com a Meta.', M, 288);
+  d.text('Documento gerado em sorteiocerto.com. O Sorteio Certo não tem vínculo com o Instagram nem com a Meta.', M, 286.5);
+  // assinatura de quem fez o sistema: discreta, aparece também no Pro
+  const ass = 'Desenvolvido por My Dev Hub · ';
+  const xLink = M + d.getTextWidth(ass);
+  d.text(ass, M, 291.5);
+  d.setFont('helvetica', 'bold'); d.setTextColor(214, 36, 122);
+  d.textWithLink('mydevhub.club', xLink, 291.5, { url: 'https://mydevhub.club' });
   return d.output('blob');
 }
