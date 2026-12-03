@@ -225,7 +225,7 @@ export function tocarPalco(reg, amostra) {
         h('ol', {}, reg.ganhadores.slice(0, 10).map((g, i) => h('li', {}, h('i', {}, i + 1), mostrar(reg, g)))),
         reg.ganhadores.length > 10 && h('p', { class: 'sups' }, `e mais ${reg.ganhadores.length - 10} no resultado completo`),
         reg.suplentes?.length ? h('p', { class: 'sups' }, `Suplentes: ${reg.suplentes.map((x) => mostrar(reg, x)).join(', ')}`) : null,
-        reg.plano !== 'pro' && h('p', { class: 'feito' }, 'Sites e sistemas para o seu negócio: ', h('b', {}, 'mydevhub.club'))));
+        reg.plano !== 'pro' && h('a', { class: 'feito', href: 'https://mydevhub.club', target: '_blank', rel: 'noopener' }, h('span', {}, h('small', {}, 'Precisa de um site ou sistema?'), h('b', {}, 'mydevhub.club')), h('i', { 'aria-hidden': 'true' }, '→'))));
       if (!calmo && reg.ganhadores.length > 1) brilho(canvas);
       pe.prepend(h('button', { class: 'btn pri', type: 'button', onclick: sair }, 'Ver resultado e certificado'));
       pe.querySelector('button').focus();
