@@ -11,3 +11,10 @@ Site estático (HTML, CSS e JavaScript puros), sem etapa de build na hospedagem.
 - `npm test`: testes do motor do sorteio.
 
 Para ver no computador: `python3 -m http.server` na pasta e abrir http://localhost:8000.
+
+## Pix dentro do site (Sync Pay)
+
+- Tela: `assets/js/pix.js` abre a janela com QR Code e copia e cola, espera a confirmação e guarda o passe Pro (24 horas) no navegador.
+- Servidor: `supabase/functions/sorteio-pix/` (criar, status, webhook) e a tabela em `supabase/migrations/`.
+- Segredos ficam só no servidor: `SYNCPAY_CLIENT_ID`, `SYNCPAY_CLIENT_SECRET`, `SC_CHAVE_PRIVADA`, `SC_WEBHOOK_K`. Nunca neste repositório.
+- Para ligar: publicar a função, preencher `api` em `assets/js/config.js` e trocar `pagamentoAtivo` para `true`. Enquanto estiver `false`, o site segue todo liberado.

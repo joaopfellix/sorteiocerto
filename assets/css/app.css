@@ -305,3 +305,32 @@ main{overflow-x:hidden}
   .palco .pe{gap:6px}
   .palco .pe .btn{padding:8px 16px}
 }
+
+/* pagamento por Pix dentro do site */
+.pix-fundo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:rgba(43,24,64,.46);display:grid;place-items:center;padding:14px;overflow-y:auto;animation:pixfade .2s ease}
+@keyframes pixfade{from{opacity:0}}
+.pix-janela{position:relative;width:100%;max-width:420px;background:#fff;border-radius:24px;padding:26px 22px 22px;box-shadow:0 30px 80px rgba(60,20,100,.32);animation:sobe .28s ease both}
+.pix-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
+.pix-x:hover{background:var(--surface2)}
+.pix-corpo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.pix-corpo h2{font-size:24px;line-height:1.15;padding:0 18px}
+.pix-corpo .btn{width:100%}
+.pix-tag{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);background:#ffe9f3;border-radius:99px;padding:5px 12px}
+.pix-sub{color:var(--muted);font-size:15px;line-height:1.5}
+.pix-nota{color:var(--muted);font-size:13px}
+.pix-lista{list-style:none;display:grid;gap:9px;text-align:left;width:100%;background:var(--surface2);border-radius:16px;padding:14px 16px;margin:2px 0 4px}
+.pix-lista li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.pix-lista svg{flex:none;color:var(--acc);margin-top:2px}
+.pix-qr{width:min(100%,208px);height:auto;border:1px solid var(--line);border-radius:16px;image-rendering:pixelated}
+.pix-cod{width:100%;min-height:0;height:78px;padding:10px 12px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all;color:var(--muted)}
+.pix-espera{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:14.5px}
+.pix-espera.so{padding:46px 0}
+.pix-espera i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--acc);animation:gira .8s linear infinite}
+.pix-ok{width:76px;height:76px;border-radius:50%;background:#17b26a;color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px rgba(23,178,106,.34);animation:pixpop .45s cubic-bezier(.2,1.4,.4,1) both}
+.pix-ok svg{width:40px;height:40px}
+@keyframes pixpop{from{transform:scale(.3);opacity:0}}
+.pix-form{display:grid;gap:12px;width:100%;text-align:left}
+.pix-form input{height:48px}
+.pix-erro{color:#c0264a;font-size:14px;min-height:0}
+.pix-erro:empty{display:none}
+@media (prefers-reduced-motion:reduce){.pix-fundo,.pix-janela,.pix-ok{animation:none}}

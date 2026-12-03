@@ -225,7 +225,7 @@ function atualizar() {
   const linhas = [h('span', {}, 'Valem para o sorteio: ', h('b', {}, plural(s.pessoas, 'participante', 'participantes')), modo === 'instagram' && !est.umaPorPessoa && s.total !== s.pessoas ? ` (${s.total} chances)` : '')];
   if (cortes.length) linhas.push(h('small', {}, `Ficaram de fora: ${cortes.join(', ')}.`));
   if (s.pessoas > 0 && quer > s.pessoas) linhas.push(h('small', {}, `Você pediu ${quer} sorteados, mas só há ${s.pessoas}. Todos serão sorteados.`));
-  if (CONFIG.pagamentoAtivo && s.total > CONFIG.limiteGratis) linhas.push(h('small', {}, `Acima de ${CONFIG.limiteGratis} participantes é preciso o plano Pro.`));
+  if (CONFIG.pagamentoAtivo && s.pessoas > CONFIG.limiteGratis) linhas.push(h('small', {}, `Acima de ${CONFIG.limiteGratis} participantes o sorteio é Pro: R$ ${CONFIG.precoPro} no Pix, liberado na hora.`));
   resumo.replaceChildren(...linhas);
 }
 
@@ -233,13 +233,19 @@ function atualizar() {
 
 async function sortearAgora() {
   const s = lerEstado();
-  if (CONFIG.pagamentoAtivo && modo !== 'numeros' && s.total > CONFIG.limiteGratis) {
-    location.href = '/planos/?motivo=limite';
-    return;
+  let passe = null;
+  if (CONFIG.pagamentoAtivo) {
+    const { passeAtivo, pedirPro } = await import('./pix.js');
+    passe = (await passeAtivo())?.passe || null;
+    if (!passe && modo !== 'numeros' && s.pessoas > CONFIG.limiteGratis) {
+      passe = await pedirPro('limite');
+      if (!passe) return;
+    }
   }
   botao.disabled = true;
   const semente = core.novaSemente();
-  const reg = { v: core.VERSAO_ALGORITMO, tipo: modo, titulo: s.titulo, quando: new Date().toISOString(), semente, plano: 'gratis' };
+  const reg = { v: core.VERSAO_ALGORITMO, tipo: modo, titulo: s.titulo, quando: new Date().toISOString(), semente, plano: passe ? 'pro' : 'gratis' };
+  if (passe) reg.passe = passe;
 
   if (modo === 'numeros') {
     Object.assign(reg, { min: s.min, max: s.max, repetir: s.repetir, total: s.tamanho, pessoas: s.tamanho, suplentes: [] });

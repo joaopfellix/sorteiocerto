@@ -61,7 +61,15 @@ export async function pintarResultado(el, reg, { dono = false } = {}) {
     baixar(await imagemStories(reg), `${nomeArq}-stories.png`);
   }) });
   const bPdf = h('button', { class: 'btn', type: 'button', html: `${ICONE.doc}<span>Certificado em PDF</span>`, onclick: () => ocupado(bPdf, async () => {
-    if (CONFIG.pagamentoAtivo && reg.plano !== 'pro') { location.href = '/planos/?motivo=certificado'; return; }
+    if (CONFIG.pagamentoAtivo) {
+      const { conferirPasse, garantirPro } = await import('./pix.js');
+      // vale o passe do próprio sorteio (conferido na data dele) ou um passe ativo agora
+      if (!(reg.passe && await conferirPasse(reg.passe, Date.parse(reg.quando)))) {
+        const passe = await garantirPro('certificado');
+        if (!passe) return;
+        if (dono) { reg.plano = 'pro'; reg.passe = passe; link = null; }
+      }
+    }
     const { certificadoPDF } = await import('./saida.js');
     baixar(await certificadoPDF(reg, await pegarLink()), `${nomeArq}-certificado.pdf`);
   }) });
